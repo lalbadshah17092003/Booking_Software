@@ -18,19 +18,19 @@ export const msalConfig = {
         }
         switch (level) {
           case 0:
-            console.error(message);
+           
             return;
           case 1:
-            console.warn(message);
+           
             return;
           case 2:
-            console.info(message);
+           
             return;
           case 3:
-            console.debug(message);
+           
             return;
           default:
-            console.log(message);
+          
             return;
         }
       }
@@ -55,9 +55,7 @@ try {
   // Check if we're in a secure context (HTTPS)
   if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
     msalInstance = new PublicClientApplication(msalConfig);
-    
   } else {
-    console.warn("⚠️ MSAL requires HTTPS. Please run the app with HTTPS enabled.");
     // Create a mock instance for development
     msalInstance = {
       initialize: () => Promise.resolve(),

@@ -53,14 +53,14 @@ const MyMeeting = () => {
 
   // Room options with images
   const roomOptions = [
-    { name: "Admin Conference Room", image: require("../styles/AUM_0334.webp") },
+    { name: "Admin Conference Room", image: require("../styles/AUM_0334.JPG") },
     {
       name: "QA Conference Room",
-      image: require("../styles/QA_conference.webp"),
+      image: require("../styles/QA_conference.jpg"),
     },
-    { name: "QA Training Room", image: require("../styles/QA_Training.webp") },
-    { name: "Meeting Room 1", image: require("../styles/training.webp") },
-    { name: "Meeting Room 2", image: require("../styles/training.webp") },
+    { name: "QA Training Room", image: require("../styles/QA_Training.jpg") },
+    { name: "Meeting Room 1", image: require("../styles/training.jpeg") },
+    { name: "Meeting Room 2", image: require("../styles/training.jpeg") },
   ];
 
   useEffect(() => {
@@ -77,7 +77,7 @@ const MyMeeting = () => {
       }
 
       const response = await axios.get(
-        "https://192.168.0.150:5000/api/booking/my-booking",
+        "https://01-30225:1010/api/booking/my-booking",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -89,6 +89,14 @@ const MyMeeting = () => {
       setError("Failed to load your meetings");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleJoinMeeting = (meetingLink) => {
+    if (meetingLink) {
+      window.open(meetingLink, "_blank");
+    } else {
+      alert("No meeting link available for this meeting");
     }
   };
 
@@ -176,7 +184,7 @@ const MyMeeting = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.put(
-        `https://192.168.0.150:5000/update-byuser/${currentMeeting._id}`,
+        `https://01-30225:1010/update-byuser/${currentMeeting._id}`,
         {
           ...updatedData,
           room: selectedRoom,
@@ -210,7 +218,7 @@ const MyMeeting = () => {
       try {
         const token = sessionStorage.getItem("token");
         await axios.put(
-          `https://192.168.0.150:5000/api/booking/${meetingId}`,
+          `https://01-30225:1010/api/booking/${meetingId}`,
           { status: "cancelled" },
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -238,7 +246,7 @@ const MyMeeting = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.post(
-        "https://192.168.0.150:5000/api/booking/close",
+        "https://01-30225:1010/api/booking/close",
         { bookingId: meetingId },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -465,6 +473,14 @@ const MyMeeting = () => {
                       <span className="info-label">🏢 Room:</span>
                       <span className="info-value">{meeting.room}</span>
                     </div>
+                    <div className="info-item">
+                      <span className="info-label">🧑‍🤝‍🧑 Type:</span>
+                      <span className="info-value">
+                        {meeting.meetingType === "In-Person"
+                          ? "In-Person"
+                          : meeting.meetingType}
+                      </span>
+                    </div>
                     <div>
                       <h3 className="meeting-title">
                         {meeting.ma || "Meeting"}
@@ -493,6 +509,13 @@ const MyMeeting = () => {
                     )}
                     {status.status === "ongoing" && (
                       <div className="action-buttons side-by-side">
+                        <button
+                          onClick={() => handleJoinMeeting(meeting.meetingLink)}
+                          className="join-button live"
+                          disabled={!meeting.meetingLink}
+                        >
+                          🔴 Join Now
+                        </button>
                         <button
                           onClick={() => handleCloseMeeting(meeting._id)}
                           className="complete-button"

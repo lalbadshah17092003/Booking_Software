@@ -6,7 +6,7 @@ import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import "./Reports.css";
 
-const API_BASE = "https://192.168.0.150:5000/api/booking"; // Backend server address
+const API_BASE = "https://01-30225:1010/api/booking"; // adjust if needed
 
 const Reports = () => {
   const [bookings, setBookings] = useState([]);
@@ -107,11 +107,14 @@ const Reports = () => {
   const generateSummaryReport = (reportData) => {
     const statusCounts = {};
     const roomCounts = {};
+    const meetingTypeCounts = {};
     const userCounts = {};
 
     filteredBookings.forEach((booking) => {
       statusCounts[booking.status] = (statusCounts[booking.status] || 0) + 1;
       roomCounts[booking.room] = (roomCounts[booking.room] || 0) + 1;
+      meetingTypeCounts[booking.meetingType] =
+        (meetingTypeCounts[booking.meetingType] || 0) + 1;
       userCounts[booking.empName] = (userCounts[booking.empName] || 0) + 1;
     });
 
@@ -121,6 +124,7 @@ const Reports = () => {
       summary: {
         statusBreakdown: statusCounts,
         roomUtilization: roomCounts,
+        meetingTypeDistribution: meetingTypeCounts,
         topUsers: Object.entries(userCounts)
           .sort(([, a], [, b]) => b - a)
           .slice(0, 10)
@@ -139,6 +143,7 @@ const Reports = () => {
       endTime: booking.endTime,
       room: booking.room,
       status: booking.status,
+      meetingType: booking.meetingType,
       agenda: booking.ma,
       submittedAt: booking.submittedAt
         ? moment(booking.submittedAt).format("YYYY-MM-DD HH:mm")
@@ -176,6 +181,7 @@ const Reports = () => {
           completedBookings: 0,
           totalHours: 0,
           roomsUsed: new Set(),
+          meetingTypes: new Set(),
         };
       }
 
@@ -186,6 +192,7 @@ const Reports = () => {
       if (booking.status === "declined") stats.declinedBookings++;
       if (booking.status === "completed") stats.completedBookings++;
       stats.roomsUsed.add(booking.room);
+      stats.meetingTypes.add(booking.meetingType);
 
       const duration = moment
         .duration(
@@ -210,6 +217,7 @@ const Reports = () => {
       ).toFixed(2),
       totalHours: stats.totalHours.toFixed(2),
       roomsUsed: Array.from(stats.roomsUsed).join(", "),
+      meetingTypes: Array.from(stats.meetingTypes).join(", "),
     }));
 
     return {
@@ -229,6 +237,7 @@ const Reports = () => {
           totalHours: 0,
           users: new Set(),
           statuses: {},
+          meetingTypes: {},
           averageDuration: 0,
         };
       }
@@ -238,6 +247,8 @@ const Reports = () => {
       stats.users.add(booking.empName);
       stats.statuses[booking.status] =
         (stats.statuses[booking.status] || 0) + 1;
+      stats.meetingTypes[booking.meetingType] =
+        (stats.meetingTypes[booking.meetingType] || 0) + 1;
 
       const duration = moment
         .duration(
@@ -361,6 +372,7 @@ const Reports = () => {
         endTime: booking.endTime,
         room: booking.room,
         status: booking.status,
+        meetingType: booking.meetingType,
         agenda: booking.ma,
         submittedAt: booking.submittedAt
           ? moment(booking.submittedAt).format("YYYY-MM-DD HH:mm")
@@ -465,6 +477,7 @@ const Reports = () => {
             StartTime: b.startTime,
             EndTime: b.endTime,
             Room: b.room,
+            Type: b.meetingType,
             Status: b.status,
             Agenda: b.agenda,
             ApprovedBy: b.approvedBy,
@@ -509,11 +522,12 @@ const Reports = () => {
       case "detailed":
         doc.autoTable({
           startY: y,
-          head: [["Employee", "Date", "Room", "Time", "Duration(h)"]],
+          head: [["Employee", "Date", "Room", "Type", "Time", "Duration(h)"]],
           body: (generatedReport.bookings || []).map((b) => [
             b.employeeName,
             b.date,
             b.room,
+            b.meetingType,
             `${b.startTime}-${b.endTime}`,
             Number(b.duration).toFixed(2),
           ]),
@@ -592,6 +606,7 @@ const Reports = () => {
               "Date",
               "Time",
               "Room",
+              "Type",
               "Status",
               "Agenda",
               "Approved By",
@@ -602,6 +617,7 @@ const Reports = () => {
             b.date,
             `${b.startTime}-${b.endTime}`,
             b.room,
+            b.meetingType,
             b.status,
             b.agenda || "",
             b.approvedBy,
@@ -857,6 +873,7 @@ const renderReportContent = (report, reportType) => {
                 <th>Date</th>
                 <th>Time</th>
                 <th>Room</th>
+                <th>Type</th>
                 <th>Duration</th>
               </tr>
             </thead>
@@ -869,6 +886,7 @@ const renderReportContent = (report, reportType) => {
                     {booking.startTime} - {booking.endTime}
                   </td>
                   <td>{booking.room}</td>
+                  <td>{booking.meetingType}</td>
                   <td>{Number(booking.duration).toFixed(2)}h</td>
                 </tr>
               ))}
@@ -971,6 +989,7 @@ const renderReportContent = (report, reportType) => {
                   <th>Date</th>
                   <th>Time</th>
                   <th>Room</th>
+                  <th>Type</th>
                   <th>Status</th>
                   <th>Agenda</th>
                   <th>Approved By</th>
@@ -985,6 +1004,7 @@ const renderReportContent = (report, reportType) => {
                       {b.startTime} - {b.endTime}
                     </td>
                     <td>{b.room}</td>
+                    <td>{b.meetingType}</td>
                     <td>{b.status}</td>
                     <td>{b.agenda}</td>
                     <td>{b.approvedBy}</td>

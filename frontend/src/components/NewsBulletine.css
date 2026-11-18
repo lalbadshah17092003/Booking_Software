@@ -1,0 +1,471 @@
+/* Add these styles to your existing CSS file */
+
+.file-upload-section {
+  margin: 15px 0;
+  padding: 15px;
+  border: 2px dashed #4a90e2;
+  border-radius: 8px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.file-upload-label {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #4a90e2;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.file-upload-label:hover {
+  background: #3a7bc8;
+}
+
+.file-hint {
+  margin-top: 8px;
+  color: #666;
+  font-size: 0.9em;
+}
+
+.preview-section {
+  margin: 15px 0;
+}
+
+.preview-section h4 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.preview-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin: 10px 0;
+}
+
+.preview-item {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: white;
+}
+
+.image-preview {
+  position: relative;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  min-width: 200px;
+  background: #f7fafc;
+}
+
+.file-icon {
+  font-size: 24px;
+  margin-right: 10px;
+}
+
+.file-info {
+  flex: 1;
+}
+
+.file-name {
+  display: block;
+  font-size: 0.9em;
+  color: #333;
+  word-break: break-all;
+  margin-top: 5px;
+  padding: 0 5px;
+}
+
+.file-size {
+  font-size: 0.8em;
+  color: #666;
+}
+
+.news-files-section {
+  margin-top: 20px;
+}
+
+.news-files-section h4 {
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.file-item {
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.file-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.file-thumbnail {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.file-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  padding: 5px;
+  text-align: center;
+  font-size: 0.8em;
+}
+
+.document-file {
+  padding: 15px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-icon-large {
+  font-size: 48px;
+  margin-bottom: 10px;
+}
+
+.file-details {
+  text-align: center;
+}
+
+.file-details .file-name {
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.file-details .file-size {
+  color: #666;
+  font-size: 0.85em;
+  margin-bottom: 5px;
+}
+
+.download-hint {
+  font-size: 0.8em;
+  color: #4a90e2;
+  font-style: italic;
+}
+
+/* File type specific styles */
+.file-item.pdf {
+  border-left: 4px solid #e53e3e;
+}
+
+.file-item.doc {
+  border-left: 4px solid #4299e1;
+}
+
+.file-item.xls {
+  border-left: 4px solid #48bb78;
+}
+
+.file-item.image {
+  border-left: 4px solid #ed8936;
+}
+
+
+
+
+
+
+
+
+
+/* ========== ROOT & RESET ========== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f3f4f6;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #1f2937;
+}
+
+/* ========== PAGE CONTAINER ========== */
+.news-container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 24px;
+}
+
+/* ========== PAGE TITLE ========== */
+.news-title {
+  font-size: 2rem;
+  margin-bottom: 20px;
+  color: #111827;
+}
+
+/* ========== FORM ========== */
+.news-form {
+  background: #ffffff;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  margin-bottom: 24px;
+}
+
+.news-form input,
+.news-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid #d1d5db;
+  font-size: 0.95rem;
+}
+
+.news-form input:focus,
+.news-form textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* ========== FILE UPLOAD ========== */
+.file-upload-section {
+  margin-bottom: 16px;
+}
+
+.file-upload-label {
+  display: inline-block;
+  padding: 10px 14px;
+  background: #eef2ff;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1d4ed8;
+}
+
+.file-upload-label:hover {
+  background: #e0e7ff;
+}
+
+.file-hint {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 6px;
+}
+
+/* ========== PREVIEW SECTION ========== */
+.preview-section {
+  margin-bottom: 16px;
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.preview-item {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 8px;
+}
+
+.image-preview img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.file-preview {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.file-icon {
+  font-size: 1.6rem;
+}
+
+.file-info {
+  font-size: 0.75rem;
+}
+
+/* ========== BUTTON ========== */
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+/* ========== STATUS MESSAGE ========== */
+.status-msg {
+  margin: 14px 0;
+  font-size: 0.9rem;
+}
+
+/* ========== SECTION HEADER ========== */
+.section-header {
+  margin-top: 30px;
+  margin-bottom: 14px;
+  font-size: 1.6rem;
+  color: #111827;
+}
+
+/* ========== NEWS LIST ========== */
+.news-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ========== NEWS CARD ========== */
+.news-card {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.news-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.news-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.news-header span {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.news-content {
+  margin-top: 10px;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+/* ========== ATTACHMENTS ========== */
+.news-files-section {
+  margin-top: 14px;
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.file-item {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.file-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+}
+
+.file-thumbnail {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+
+.file-overlay {
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+/* Document files */
+.document-file {
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+}
+
+.file-icon-large {
+  font-size: 1.8rem;
+}
+
+.file-details {
+  font-size: 0.75rem;
+}
+
+.download-hint {
+  color: #2563eb;
+}
+
+/* ========== MODAL IMAGE ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-image {
+  max-width: 90%;
+  max-height: 90%;
+  border-radius: 12px;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+  .news-container {
+    padding: 16px;
+  }
+
+  .news-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

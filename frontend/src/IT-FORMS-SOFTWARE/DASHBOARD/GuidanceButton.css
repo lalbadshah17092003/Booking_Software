@@ -1,0 +1,89 @@
+/* Floating help icon */
+.floating-help-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #ffffff;
+  color: #fff;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  cursor: pointer;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s ease;
+}
+
+.floating-help-btn:hover {
+  background: #165283;
+  transform: scale(1.08);
+}
+
+/* Background overlay */
+.help-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(160, 160, 160, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99998;
+}
+
+/* Modal box */
+.help-modal {
+  width: 400px;
+  background: rgba(255, 255, 255, 0.959);
+  backdrop-filter: blur(12px);
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  animation: zoomIn 0.3s ease;
+  color: #165283;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 10px;
+  border: 2px solid #165283;
+  text-decoration: none;
+  color: #165283;
+  transition: 0.2s;
+}
+
+.file-item:hover {
+  background: #165283;
+  color: #fff;
+}
+
+@keyframes zoomIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}

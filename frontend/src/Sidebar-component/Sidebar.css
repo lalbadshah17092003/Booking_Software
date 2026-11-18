@@ -1,7 +1,6 @@
 
 /* Sidebar Container */
 .sidebar {
-
   border-right: 2px solid #e0e0e0;
   padding: 20px;
   display: flex;
@@ -15,7 +14,7 @@
   transition: width 0.3s ease-in-out;
   top: 0;
   left: 0;
-  width: 230px; /* Fixed width */
+  width: 250px; /* Fixed width */
   color: white;
   padding: 20px;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
@@ -42,7 +41,9 @@
 
 /* Accordion Details */
 .MuiAccordionDetails-root {
-  padding: 0;
+  padding: 10px 8px !important;
+  min-height: auto;
+  overflow: visible !important;
 }
 
 .MuiButton-root {
@@ -135,7 +136,7 @@
   align-items: center;
 
 }
-
+ 
 .sidebar.closed .sidebar-header h3 {
   display: none;
 }
@@ -169,8 +170,9 @@
 .sidebar .MuiAccordionDetails-root {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   padding-left: 8px;
+  overflow: visible !important;
 }
 
 .sidebar.closed .MuiAccordionDetails-root button > span {
@@ -216,6 +218,6 @@
  
 } 
 .sidebar.open{
-  min-width: 250px;
-  max-width: 250px;
+  min-width: 260px;
+  max-width: 260px;
 }

@@ -1,460 +1,543 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import axios from "axios";
-import "./BookingForm.css";
-import CreatableSelect from "react-select/creatable";
-import { jwtDecode } from "jwt-decode";
-import debounce from "lodash/debounce";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
 import {
-  Box, Typography, TextField, Button, Chip, CircularProgress,
-  IconButton, Alert, AlertTitle, Divider, LinearProgress,
-  InputAdornment, Avatar, Skeleton, Container, Paper, Grid,
-  Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
+  Box,
+  Typography,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Paper,
+  TableContainer,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Snackbar,
+  Alert,
+  Button,
+  Chip,
+  Grid,
+  IconButton,
+  Tooltip,
+  CircularProgress,
+  Card,
+  CardMedia,
+  CardContent,
+  CardActionArea,
 } from "@mui/material";
+
 import {
-  AccessTime as AccessTimeIcon, Person as PersonIcon,
-  Description as DescriptionIcon, Refresh as RefreshIcon,
-  Cancel as CancelIcon, Warning as WarningIcon,
-  ArrowBack as ArrowBackIcon, ArrowForward as ArrowForwardIcon,
-  Send as SendIcon, CalendarToday as CalendarIcon,
-  MeetingRoom as MeetingRoomIcon, History as HistoryIcon,
-  Badge as BadgeIcon, ErrorOutline as ErrorOutlineIcon,
-  CheckCircle as CheckCircleIcon, EventBusy as EventBusyIcon,
-  Timeline as TimelineIcon, Schedule as ScheduleIcon, Today as TodayIcon,
+  Edit,
+  Cancel,
+  CheckCircle,
+  VideoCall,
+  EventNote,
 } from "@mui/icons-material";
-import RoomSelectionModal from "./RoomSelectionModal";
-import { ThemeProvider, createTheme } from "@mui/material/styles";
+import adminRoomImg from "../styles/AUM_0334.JPG";
+import qaRoomImg from "../styles/QA_conference.jpg";
+import qaTrainingImg from "../styles/QA_Training.jpg";
+import axios from "axios";
+import "./MyBookings.css";
 
-// ============================================
-// API & SERVICE HELPERS (compressed)
-// ============================================
-const API_BASE = process.env.REACT_APP_API_URL || "https://192.168.0.150:5000/api";
-
-const api = axios.create({ baseURL: API_BASE, timeout: 15000 });
-api.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-const getArray = (data, keys = []) => {
-  if (Array.isArray(data)) return data;
-  for (const key of keys) if (Array.isArray(data?.[key])) return data[key];
-  return Array.isArray(data?.data) ? data.data : Array.isArray(data?.results) ? data.results : [];
-};
-
-const normDate = (v) => (!v ? "" : String(v).match(/^\d{4}-\d{2}-\d{2}/)?.[0] || new Date(v).toISOString().split("T")[0] || "");
-const normText = (v) => String(v || "").trim().toLowerCase();
-const overlap = (s1, e1, s2, e2) => s1 < e2 && e1 > s2;
-const sameRoom = (a, b) => normText(a) === normText(b);
-const sameDate = (a, b) => normDate(a) === normDate(b);
-const blockingStatus = (s) => ["approved", "ongoing"].includes(normText(s));
-
-const statusColor = (s) => ({
-  approved: { bg: "#E8F5E9", text: "#2E7D32" },
-  pending: { bg: "#FFF3E0", text: "#E65100" },
-  cancelled: { bg: "#F3E5F5", text: "#6A1B9A" },
-  ongoing: { bg: "#E3F2FD", text: "#1565C0" },
-  completed: { bg: "#E8F5E9", text: "#1B5E20" },
-}[normText(s)] || { bg: "#F5F5F5", text: "#616161" });
-
-
-
-// ============================================
-// MODERN THEME
-// ============================================
-const theme = createTheme({
-  palette: {
-    primary: { main: "#6C63FF", light: "#9D97FF", dark: "#4A42DB" },
-    secondary: { main: "#FF6584" },
-    success: { main: "#00C9A7" },
-    warning: { main: "#FFB84D" },
-    error: { main: "#FF5C5C" },
-    background: { default: "#F8F9FE", paper: "#FFFFFF" },
-  },
-  typography: { fontFamily: '"Inter", "Poppins", sans-serif', h5: { fontWeight: 700 }, button: { textTransform: "none", fontWeight: 600 } },
-  shape: { borderRadius: 16 },
-  components: {
-    MuiButton: { styleOverrides: { root: { borderRadius: 12, padding: "10px 24px" }, contained: { boxShadow: "0 4px 14px rgba(108,99,255,0.39)" } } },
-    MuiChip: { styleOverrides: { root: { borderRadius: 8 } } },
-  },
-});
-
-// ============================================
-// MAIN COMPONENT
-// ============================================
-const BookingForm = () => {
-  const steps = [
-    { label: "Room & Date", icon: <MeetingRoomIcon />, color: "#6C63FF" },
-    { label: "Schedule", icon: <AccessTimeIcon />, color: "#FF6584" },
-    { label: "Details", icon: <DescriptionIcon />, color: "#00C9A7" },
-    { label: "Review", icon: <CheckCircleIcon />, color: "#FFB84D" },
-  ];
-
-  const [activeStep, setActiveStep] = useState(0);
-  const [direction, setDirection] = useState(1);
-  const [form, setForm] = useState({
-    empName: "", employeeId: "", date: "", startTime: "", endTime: "",
-    email: "", room: "", ma: "", bookedBy: "", cc: [],
-  });
-  const [error, setError] = useState("");
-  const [conflict, setConflict] = useState("");
-  const [success, setSuccess] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [checkingConflicts, setCheckingConflicts] = useState(false);
-  const [roomModalOpen, setRoomModalOpen] = useState(false);
-  const [rooms, setRooms] = useState([]);
+const MyBookings = () => {
   const [bookings, setBookings] = useState([]);
-  const [recurrence, setRecurrence] = useState({ type: "none", endDate: "" });
-  const [emailOptions, setEmailOptions] = useState([]);
-  const [emailLoading, setEmailLoading] = useState(false);
-  const [allEmployees, setAllEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "success",
+  });
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [roomModalOpen, setRoomModalOpen] = useState(false);
+  const [room, setRoom] = useState("");
+  const [currentBooking, setCurrentBooking] = useState(null);
+  const [updatedData, setUpdatedData] = useState({
+    room: "",
+    date: "",
+    startTime: "",
+    endTime: "",
+  });
+  const [conflictDetails, setConflictDetails] = useState(null);
 
-  const setField = (field) => (value) => setForm(prev => ({ ...prev, [field]: value }));
-
-  const selectedBookings = useMemo(() =>
-    bookings.filter(b => sameRoom(b.room, form.room) && sameDate(b.date, form.date) && ["pending","approved","ongoing","completed"].includes(normText(b.status)))
-    .sort((a,b) => String(a.startTime).localeCompare(String(b.startTime)))
-  , [bookings, form.room, form.date]);
-
-  const calculateDuration = (s, e) => {
-    if (!s || !e) return "0h 0m";
-    const diff = new Date(`2000-01-01T${e}`) - new Date(`2000-01-01T${s}`);
-    return `${Math.floor(diff/3600000)}h ${Math.floor((diff%3600000)/60000)}m`;
-  };
-
-  const progress = useMemo(() => {
-    let p = 0;
-    const fields = [form.date, form.room, form.startTime, form.endTime, form.empName, form.employeeId, form.email, form.ma];
-    const filled = fields.filter(Boolean).length;
-    p = Math.min(100, (filled / fields.length) * 85 + (activeStep === 3 ? 15 : 0));
-    return p;
-  }, [activeStep, form]);
-
-  // ============================================
-  // DATA FETCHING
-  // ============================================
-  const fetchBookings = useCallback(async () => {
-    try {
-      const { data } = await api.get("/booking", { params: { limit: 100, room: form.room, date: form.date, status: "pending,approved,ongoing,completed" } });
-      setBookings(getArray(data, ["bookings"]));
-    } catch (e) { console.error(e); }
-  }, [form.room, form.date]);
-
-  const checkConflicts = useCallback(async () => {
-    if (!form.room || !form.date || !form.startTime || !form.endTime) return;
-    setCheckingConflicts(true);
-    try {
-      const { data } = await api.get("/booking", { params: { limit: 100 } });
-      const all = getArray(data, ["bookings"]);
-      const conflicts = all.filter(b =>
-        sameRoom(b.room, form.room) && sameDate(b.date, form.date) &&
-        blockingStatus(b.status) &&
-        overlap(b.startTime, b.endTime, form.startTime, form.endTime)
-      );
-      setConflict(conflicts.length ? "Time conflicts with existing booking. Try different time." : "");
-    } catch (e) { console.error(e); }
-    finally { setCheckingConflicts(false); }
-  }, [form.room, form.date, form.startTime, form.endTime]);
-
-  useEffect(() => { 
-    (async () => {
-      setLoading(true);
-      try {
-        const [{ data: r }, { data: emp }] = await Promise.all([
-          api.get("/rooms", { params: { limit: 50 } }),
-          api.get(`${API_BASE}/employees`),
-        ]);
-        setRooms(getArray(r, ["rooms"]));
-        setAllEmployees(emp.data || emp || []);
-        const token = sessionStorage.getItem("token");
-        if (token) setForm(prev => ({ ...prev, bookedBy: jwtDecode(token).employeeId }));
-        // Initial emails
-        const { data: emails } = await axios.get(`${API_BASE}/email-entry/list`, { params: { limit: 50 } });
-        setEmailOptions((emails.data || emails || []).map(e => ({ value: e.emailId, label: `${e.firstName||""} ${e.lastName||""} <${e.emailId}>`.trim() })));
-      } catch (e) { console.error(e); }
-      setLoading(false);
-    })();
-  }, []);
-
-  useEffect(() => { if (form.room && form.date) fetchBookings(); }, [form.room, form.date, fetchBookings]);
-  useEffect(() => { if (form.room && form.date && form.startTime && form.endTime) checkConflicts(); }, [form.room, form.date, form.startTime, form.endTime, checkConflicts]);
-
-  // Auto-fill employee name
+  const roomOptions = [
+    { name: "Admin Conference Room", image: adminRoomImg },
+    { name: "QA Conference Room", image: qaRoomImg },
+    { name: "QA Training Room", image: qaTrainingImg },
+  ];
   useEffect(() => {
-    if (/^AP\d{4}$/.test(form.employeeId)) {
-      const emp = allEmployees.find(e => e.employeeId === form.employeeId);
-      if (emp) {
-        setForm(prev => ({ ...prev, empName: emp.name, email: emp.email || prev.email }));
-      } else {
-        setForm(prev => ({ ...prev, empName: "", email: "" }));
+    const fetchBookings = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
+
+        if (!token) {
+          throw new Error("No token found");
+        }
+
+        const response = await axios.get(
+          "https://01-30225:1010/api/booking/my-booking",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        setBookings(response.data);
+      } catch (error) {
+        console.error(error);
+        handleSnackbar("Failed to fetch your bookings.", "error");
+      } finally {
+        setLoading(false);
       }
-    }
-  }, [form.employeeId, allEmployees]);
+    };
 
-  // ============================================
-  // EMAIL HANDLERS
-  // ============================================
-  const searchEmails = useCallback(debounce(async (q) => {
-    setEmailLoading(true);
-    try {
-      const { data } = await axios.get(`${API_BASE}/email-entry/list`, { params: { search: q, limit: 50 } });
-      setEmailOptions((data.data || data || []).map(e => ({ value: e.emailId, label: `${e.firstName||""} ${e.lastName||""} <${e.emailId}>`.trim() })));
-    } catch (e) { console.error(e); }
-    setEmailLoading(false);
-  }, 500), []);
-
-  // ============================================
-  // VALIDATION
-  // ============================================
-  const validate = () => {
-    if (!form.startTime || !form.endTime) { setError("Times required"); return false; }
-    const s = new Date(`${form.date}T${form.startTime}`);
-    const e = new Date(`${form.date}T${form.endTime}`);
-    if (s >= e) { setError("End must be after start"); return false; }
-    if (s < new Date()) { setError("Cannot book in past"); return false; }
-    setError("");
-    return true;
+    fetchBookings();
+  }, []);
+  const handleSnackbar = (message, severity = "success") => {
+    setSnackbar({ open: true, message, severity });
   };
 
-  // ============================================
-  // SUBMIT
-  // ============================================
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.empName || !form.employeeId || !form.date || !form.startTime || !form.endTime || !form.email || !form.room || !form.ma || !form.bookedBy) {
-      setError("All fields required"); return;
-    }
-    if (!validate()) return;
-    setSubmitting(true);
-    try {
-      await api.post("/booking", { ...form, cc: form.cc.join(", "), ...recurrence });
-      setSuccess("Booking Submitted Successfully!");
-      setTimeout(() => { setSuccess(""); setForm({ empName: "", employeeId: "", date: "", startTime: "", endTime: "", email: "", room: "", ma: "", bookedBy: form.bookedBy, cc: [] }); setActiveStep(0); }, 3000);
-    } catch (err) {
-      setError(err.response?.data?.message || "Submission failed");
-    }
-    setSubmitting(false);
+  const handleCloseSnackbar = () => {
+    setSnackbar({ ...snackbar, open: false });
   };
 
-  const handleNext = () => {
-    if (activeStep === 0 && (!form.date || !form.room)) { setError("Select date and room"); return; }
-    if (activeStep === 1) { if (!validate()) return; if (conflict) { setError(conflict); return; } }
-    setError(""); setDirection(1); setActiveStep(p => Math.min(p + 1, 3));
-  };
+  const getStatusChip = (status) => {
+    const statusConfig = {
+      pending: { color: "warning", className: "status-pending" },
+      ongoing: { color: "info", className: "status-ongoing" },
+      completed: { color: "secondary", className: "status-completed" },
+      cancelled: { color: "error", className: "status-cancelled" },
+      approved: { color: "success", className: "status-approved" },
+    };
 
-  const handleBack = () => { setError(""); setDirection(-1); setActiveStep(p => Math.max(p - 1, 0)); };
-
-  // ============================================
-  // TIME SLOT VISUALIZER
-  // ============================================
-  const TimeSlotVisualizer = () => {
-    const hours = Array.from({ length: 24 }, (_, i) => i);
-    const bookedH = new Set(selectedBookings.filter(b => blockingStatus(b.status)).flatMap(b => {
-      const r = []; for (let h = parseInt(b.startTime); h < parseInt(b.endTime); h++) r.push(h); return r;
-    }));
-    const selectedH = new Set(form.startTime && form.endTime ? (() => {
-      const r = []; for (let h = parseInt(form.startTime); h < parseInt(form.endTime); h++) r.push(h); return r;
-    })() : []);
-    const isToday = form.date === new Date().toISOString().split("T")[0];
-    const nowH = new Date().getHours();
+    const config = statusConfig[status] || { color: "default", className: "" };
 
     return (
-      <Box sx={{ mt: 2, p: 2, bgcolor: "background.default", borderRadius: 3 }}>
-        <Box display="flex" justifyContent="space-between" mb={2}>
-          <Typography variant="subtitle2" fontWeight="bold"><TimelineIcon fontSize="small" color="primary" /> Availability</Typography>
-          <Box display="flex" gap={1}>
-            {[{ color: "error.main", label: "Booked" }, { color: "primary.main", label: "Selected" }].map(l => (
-              <Box key={l.label} display="flex" alignItems="center" gap={0.5}>
-                <Box sx={{ width: 12, height: 12, borderRadius: 1, bgcolor: l.color, opacity: 0.3, border: `1px solid ${l.color}` }} />
-                <Typography variant="caption">{l.label}</Typography>
-              </Box>
-            ))}
-          </Box>
-        </Box>
-        <Box sx={{ display: "flex", gap: 0.5, overflowX: "auto", pb: 1 }}>
-          {hours.map(h => {
-            const booked = bookedH.has(h), selected = selectedH.has(h), past = isToday && h < nowH;
-            return (
-              <Box key={h} onClick={() => {
-                if (!booked && !past) {
-                  const t = `${String(h).padStart(2,"0")}:00`;
-                  if (!form.startTime) setField("startTime")(t);
-                  else if (!form.endTime && t > form.startTime) setField("endTime")(t);
-                  else { setField("startTime")(t); setField("endTime")(""); }
-                }
-              }}
-              sx={{
-                width: 48, height: 52, borderRadius: 2, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-                cursor: booked || past ? "not-allowed" : "pointer", opacity: past ? 0.5 : 1,
-                bgcolor: booked ? "error.50" : selected ? "primary.50" : "transparent",
-                border: 2, borderColor: booked ? "error.main" : selected ? "primary.main" : "divider",
-                "&:hover": { bgcolor: booked || past ? undefined : "primary.100" }
-              }}>
-                <Typography variant="caption" fontWeight="bold" color={booked ? "error.main" : selected ? "primary.main" : "text.primary"}>
-                  {String(h).padStart(2,"0")}
-                </Typography>
-                <Typography variant="caption" fontSize="0.6rem">{h < 12 ? "AM" : "PM"}</Typography>
-                {booked && <EventBusyIcon sx={{ fontSize: 12, color: "error.main" }} />}
-                {selected && <CheckCircleIcon sx={{ fontSize: 12, color: "primary.main" }} />}
-              </Box>
-            );
-          })}
-        </Box>
-        <Box sx={{ mt: 2, display: "flex", gap: 1, flexWrap: "wrap" }}>
-          <Typography variant="caption">Quick:</Typography>
-          {[{ label: "1h", h: 1 }, { label: "2h", h: 2 }, { label: "4h", h: 4 }, { label: "8h", h: 8 }].map(p => (
-            <Chip key={p.label} label={p.label} size="small" variant="outlined" onClick={() => {
-              const s = form.startTime || `${String(new Date().getHours()).padStart(2,"0")}:00`;
-              setField("endTime")(`${String(parseInt(s) + p.h).padStart(2,"0")}:00`);
-            }} />
-          ))}
-        </Box>
-      </Box>
+      <Chip
+        label={status}
+        color={config.color}
+        size="small"
+        className={`status-chip ${config.className}`}
+      />
     );
   };
 
-  if (loading) return <Container maxWidth="lg"><Box py={4}><Skeleton variant="rectangular" height={100} sx={{ borderRadius: 3, mb: 3 }} /><Grid container spacing={3}>{[1,2,3].map(i => <Grid item xs={12} key={i}><Skeleton variant="rectangular" height={200} sx={{ borderRadius: 3 }} /></Grid>)}</Grid></Box></Container>;
+  const handleEdit = (booking) => {
+    setCurrentBooking(booking);
+    setRoom(booking.room);
+    setUpdatedData({
+      room: booking.room,
+      date: booking.date,
+      startTime: booking.startTime,
+      endTime: booking.endTime,
+    });
+    setEditDialogOpen(true);
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setUpdatedData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const validateTime = () => {
+    setConflictDetails(null);
+    const now = new Date();
+    const todayDate = now.toISOString().split("T")[0];
+    const { date, startTime, endTime } = updatedData;
+
+    if (!startTime || !endTime) return false;
+
+    const start = new Date(`${date}T${startTime}`);
+    const end = new Date(`${date}T${endTime}`);
+
+    if (start >= end) {
+      setConflictDetails({
+        message: "Start time must be before end time.",
+      });
+      return false;
+    }
+
+    if (date < todayDate || (date === todayDate && start < now)) {
+      setConflictDetails({
+        message: "You cannot set a booking in the past. Please change the meeting time.",
+      });
+      return false;
+    }
+
+    const conflict = bookings.find((b) => {
+      if (
+        b._id === currentBooking._id ||
+        b.status === "cancelled" ||
+        b.room !== room ||
+        b.date !== date
+      )
+        return false;
+      const bStart = new Date(`${b.date}T${b.startTime}`);
+      const bEnd = new Date(`${b.date}T${b.endTime}`);
+      return start < bEnd && end > bStart;
+    });
+
+    if (conflict) {
+      setConflictDetails({
+        message: "This time slot conflicts with an existing booking.",
+        room: conflict.room,
+        date: conflict.date,
+        startTime: conflict.startTime,
+        endTime: conflict.endTime,
+      });
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleUpdate = async () => {
+    if (!validateTime()) return;
+
+    try {
+      const token = sessionStorage.getItem("token");
+      await axios.put(
+        `https://01-30225:1010/update-byuser/${currentBooking._id}`,
+        {
+          ...updatedData,
+          room,
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setBookings((prev) =>
+        prev.map((b) => (b._id === currentBooking._id ? { ...b, ...updatedData, room } : b))
+      );
+      setEditDialogOpen(false);
+      handleSnackbar("Booking updated successfully");
+    } catch (error) {
+      const msg = error.response?.data?.message || error.response?.data || error.message || "Failed to update booking.";
+      handleSnackbar(msg, "error");
+    }
+  };
+
+  const handleCancel = async (bookingId) => {
+    try {
+      const token = sessionStorage.getItem("token");
+      await axios.put(
+        `https://01-30225:1010/api/booking/${bookingId}`,
+        { status: "cancelled" },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setBookings((prev) =>
+        prev.map((b) =>
+          b._id === bookingId ? { ...b, status: "cancelled" } : b
+        )
+      );
+      handleSnackbar("Booking cancelled");
+    } catch (error) {
+      const msg = error.response?.data?.message || error.response?.data || error.message || "Failed to cancel booking.";
+      handleSnackbar(msg, "error");
+    }
+  };
+
+  const handleCloseBooking = async (bookingId) => {
+    try {
+      const token = sessionStorage.getItem("token");
+      await axios.post(
+        "https://01-30225:1010/api/booking/close",
+        { bookingId },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      setBookings((prev) =>
+        prev.map((b) =>
+          b._id === bookingId ? { ...b, status: "completed" } : b
+        )
+      );
+      handleSnackbar("Booking marked as completed");
+    } catch {
+      handleSnackbar("Failed to complete booking.", "error");
+    }
+  };
+
+  const handleJoinMeeting = (meetingLink) => {
+    if (meetingLink) {
+      window.open(meetingLink, "_blank");
+    } else {
+      handleSnackbar("Meeting link not available", "error");
+    }
+  };
 
   return (
-    <ThemeProvider theme={theme}>
-      <Box sx={{ minHeight: "100vh", bgcolor: "background.default", py: 4 }}>
-        <Container maxWidth="lg">
-          <AnimatePresence>
-            {success && (
-              <motion.div initial={{ opacity: 0, y: -50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} style={{ position: "fixed", top: 20, left: "50%", zIndex: 9999, transform: "translateX(-50%)" }}>
-                <Alert severity="success" variant="filled" sx={{ borderRadius: 3, boxShadow: 3 }} action={<IconButton color="inherit" size="small" onClick={() => setSuccess("")}><CancelIcon /></IconButton>}>
-                  <AlertTitle>Success!</AlertTitle>{success}
-                </Alert>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <Paper sx={{ p: { xs: 2, sm: 4 } }}>
-              <Typography variant="h5" fontWeight="bold" mb={2}>Book a Room</Typography>
-              <LinearProgress variant="determinate" value={progress} sx={{ height: 6, borderRadius: 3, mb: 3 }} />
-
-              {/* Step Navigation */}
-              <Box sx={{ display: "flex", justifyContent: "space-between", mb: 4, position: "relative" }}>
-                <Box sx={{ position: "absolute", top: 24, left: 0, right: 0, height: 3, bgcolor: "divider", borderRadius: 1.5 }}>
-                  <Box sx={{ height: "100%", width: `${(activeStep/3)*100}%`, background: "linear-gradient(90deg, #6C63FF, #FF6584, #00C9A7)", borderRadius: 1.5, transition: "width 0.3s" }} />
-                </Box>
-                {steps.map((s, i) => (
-                  <Box key={s.label} sx={{ display: "flex", flexDirection: "column", alignItems: "center", zIndex: 1, cursor: i < activeStep ? "pointer" : "default" }} onClick={() => i < activeStep && (setDirection(i > activeStep ? 1 : -1), setActiveStep(i))}>
-                    <Avatar sx={{ width: 48, height: 48, bgcolor: i <= activeStep ? s.color : "grey.300" }}>{i < activeStep ? <CheckCircleIcon /> : s.icon}</Avatar>
-                    <Typography variant="caption" fontWeight={i === activeStep ? "bold" : "normal"}>{s.label}</Typography>
-                  </Box>
-                ))}
-              </Box>
-
-              <AnimatePresence mode="wait">
-                <motion.div key={activeStep} initial={{ opacity: 0, x: direction * 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: direction * -50 }} transition={{ duration: 0.3 }}>
-                  <form onSubmit={handleSubmit}>
-                    {/* STEP 0 */}
-                    {activeStep === 0 && (
-                      <Grid container spacing={3}>
-                        <Grid item xs={12} md={6}>
-                          <TextField type="date" label="Date" value={form.date} onChange={e => setField("date")(e.target.value)} fullWidth InputLabelProps={{ shrink: true }} inputProps={{ min: new Date().toISOString().split("T")[0] }} />
-                          <Button variant="contained" startIcon={<MeetingRoomIcon />} onClick={() => setRoomModalOpen(true)} sx={{ mt: 2 }}>Select Room</Button>
-                          {form.room && <Chip label={form.room} color="primary" sx={{ mt: 2, ml: 1 }} onDelete={() => setField("room")("")} />}
-                        </Grid>
-                        <Grid item xs={12} md={6}>
-                          {form.room && form.date ? <Paper sx={{ p: 2 }}><Typography variant="h6"><TodayIcon /> {form.room}</Typography><TimeSlotVisualizer />
-                            {selectedBookings.length > 0 && (
-                              <TableContainer sx={{ maxHeight: 200, mt: 2 }}>
-                                <Table size="small" stickyHeader>
-                                  <TableHead><TableRow>{["Time","Duration","Organizer","Status"].map(h => <TableCell key={h} sx={{ fontWeight: "bold", fontSize: "0.75rem" }}>{h}</TableCell>)}</TableRow></TableHead>
-                                  <TableBody>{selectedBookings.map((b, i) => {
-                                    const sc = statusColor(b.status);
-                                    return <TableRow key={i}><TableCell>{b.startTime}-{b.endTime}</TableCell><TableCell>{calculateDuration(b.startTime, b.endTime)}</TableCell><TableCell>{b.empName}</TableCell><TableCell><Chip label={b.status} size="small" sx={{ bgcolor: sc.bg, color: sc.text, fontSize: "0.7rem", height: 22 }} /></TableCell></TableRow>;
-                                  })}</TableBody>
-                                </Table>
-                              </TableContainer>
-                            )}
-                          </Paper> : <Paper sx={{ p: 3, textAlign: "center" }}><MeetingRoomIcon sx={{ fontSize: 60, color: "text.disabled" }} /><Typography>Select date and room</Typography></Paper>}
-                        </Grid>
-                      </Grid>
-                    )}
-
-                    {/* STEP 1 */}
-                    {activeStep === 1 && (
-                      <Grid container spacing={3}>
-                        <Grid item xs={6}><TextField fullWidth label="Start Time" type="time" value={form.startTime} onChange={e => setField("startTime")(e.target.value)} InputLabelProps={{ shrink: true }} /></Grid>
-                        <Grid item xs={6}><TextField fullWidth label="End Time" type="time" value={form.endTime} onChange={e => setField("endTime")(e.target.value)} InputLabelProps={{ shrink: true }} /></Grid>
-                        {form.startTime && form.endTime && <Grid item xs={12}><Chip icon={<ScheduleIcon />} label={`Duration: ${calculateDuration(form.startTime, form.endTime)}`} color="primary" variant="outlined" /></Grid>}
-                        <Grid item xs={12}><Divider /><Typography variant="subtitle1" mt={2}>Recurrence</Typography></Grid>
-                        <Grid item xs={6}>
-                          <TextField select fullWidth label="Type" value={recurrence.type} onChange={e => setRecurrence({...recurrence, type: e.target.value})} SelectProps={{ native: true }}>
-                            <option value="none">None</option><option value="daily">Daily</option><option value="weekly">Weekly</option>
-                          </TextField>
-                        </Grid>
-                        {recurrence.type !== "none" && <Grid item xs={6}><TextField fullWidth type="date" label="End Date" value={recurrence.endDate} onChange={e => setRecurrence({...recurrence, endDate: e.target.value})} InputLabelProps={{ shrink: true }} /></Grid>}
-                        {conflict && <Grid item xs={12}><Alert severity="warning"><AlertTitle>Conflict</AlertTitle>{conflict}</Alert></Grid>}
-                      </Grid>
-                    )}
-
-                    {/* STEP 2 */}
-                    {activeStep === 2 && (
-                      <Grid container spacing={3}>
-                        <Grid item xs={6}>
-                          <TextField label="Employee ID" value={form.employeeId} onChange={e => { let v = e.target.value.toUpperCase(); if (v.startsWith("AP")) v = v.slice(0,6); setField("employeeId")(v); }} fullWidth InputProps={{ startAdornment: <InputAdornment position="start"><BadgeIcon color="primary" /></InputAdornment> }} />
-                        </Grid>
-                        <Grid item xs={6}>
-                          <TextField label="Employee Name" value={form.empName} fullWidth InputProps={{ readOnly: true, startAdornment: <InputAdornment position="start"><PersonIcon color="primary" /></InputAdornment> }} />
-                        </Grid>
-                        <Grid item xs={6}>
-                          <Typography variant="subtitle2" mb={1}>Organizer Email *</Typography>
-                          <CreatableSelect value={form.email ? { value: form.email, label: form.email } : null} isDisabled onChange={v => setField("email")(v?.value || "")} options={emailOptions} isLoading={emailLoading} onInputChange={searchEmails} />
-                        </Grid>
-                        <Grid item xs={6}>
-                          <Typography variant="subtitle2" mb={1}>CC</Typography>
-                          <CreatableSelect isMulti value={form.cc.map(c => ({ value: c, label: c }))} onChange={v => setField("cc")(v ? v.map(o => o.value) : [])} options={emailOptions} isLoading={emailLoading} onInputChange={searchEmails} />
-                        </Grid>
-                        <Grid item xs={12}>
-                          <TextField fullWidth label="Meeting Agenda" value={form.ma} onChange={e => setField("ma")(e.target.value)} multiline rows={4} />
-                        </Grid>
-                      </Grid>
-                    )}
-
-                    {/* STEP 3 */}
-                    {activeStep === 3 && (
-                      <Paper sx={{ p: 3, bgcolor: "background.default" }}>
-                        <Typography variant="subtitle1" fontWeight="bold" gutterBottom>Booking Summary</Typography>
-                        <Grid container spacing={2}>
-                          {[["Room", form.room], ["Date", form.date], ["Time", `${form.startTime} - ${form.endTime}`], ["Duration", calculateDuration(form.startTime, form.endTime)], ["Organizer", `${form.empName} (${form.employeeId})`], ["Email", form.email]].map(([l, v]) => <Grid item xs={6} key={l}><Typography variant="caption" color="text.secondary">{l}</Typography><Typography fontWeight="bold">{v}</Typography></Grid>)}
-                          {form.cc.length > 0 && <Grid item xs={12}><Typography variant="caption">CC: {form.cc.join(", ")}</Typography></Grid>}
-                          {form.ma && <Grid item xs={12}><Typography variant="caption">Agenda:</Typography><Typography variant="body2">{form.ma}</Typography></Grid>}
-                        </Grid>
-                      </Paper>
-                    )}
-
-                    {error && <Alert severity="error" sx={{ mt: 2 }} onClose={() => setError("")}>{error}</Alert>}
-
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4, pt: 3, borderTop: 1, borderColor: "divider" }}>
-                      <Button variant="outlined" onClick={handleBack} disabled={activeStep === 0 || submitting} startIcon={<ArrowBackIcon />}>Back</Button>
-                      <Box sx={{ display: "flex", gap: 2 }}>
-                        <Button variant="outlined" color="error" onClick={() => { setForm({ empName: "", employeeId: "", date: "", startTime: "", endTime: "", email: "", room: "", ma: "", bookedBy: form.bookedBy, cc: [] }); setActiveStep(0); }} startIcon={<RefreshIcon />}>Reset</Button>
-                        {activeStep === 3 ? (
-                          <Button type="submit" variant="contained" disabled={submitting || progress < 100 || checkingConflicts} startIcon={submitting ? <CircularProgress size={20} /> : <SendIcon />} sx={{ background: "linear-gradient(135deg, #6C63FF, #FF6584)" }}>
-                            {submitting ? "Submitting..." : "Submit"}
-                          </Button>
-                        ) : (
-                          <Button variant="contained" onClick={handleNext} endIcon={<ArrowForwardIcon />}>Next</Button>
-                        )}
-                      </Box>
-                    </Box>
-                  </form>
-                </motion.div>
-              </AnimatePresence>
-            </Paper>
-          </motion.div>
-        </Container>
+    <Box className="my-bookings-container">
+      <Box className="my-bookings-header">
+        <Typography variant="h4">📅 My Bookings</Typography>
       </Box>
-      <RoomSelectionModal open={roomModalOpen} onClose={() => setRoomModalOpen(false)} onSelectRoom={r => { setField("room")(r); setRoomModalOpen(false); }} selectedRoom={form.room} date={form.date} existingBookings={bookings} />
-    </ThemeProvider>
+
+      {loading ? (
+        <Box className="loading-container">
+          <CircularProgress className="loading-spinner" size={60} />
+        </Box>
+      ) : bookings.length === 0 ? (
+        <Box className="empty-state">
+          <EventNote className="empty-state-icon" />
+          <Typography className="empty-state-text">
+            📭 No bookings found.
+          </Typography>
+        </Box>
+      ) : (
+        <TableContainer component={Paper} className="my-bookings-table">
+          <Table>
+            <TableHead sx={{ backgroundColor: "#f9f9f9" }}>
+              <TableRow>
+                <TableCell>Room</TableCell>
+                <TableCell>Date</TableCell>
+                <TableCell>Start</TableCell>
+                <TableCell>End</TableCell>
+                <TableCell>Meeting Type</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell>Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {bookings.map((booking) => (
+                <TableRow key={booking._id}>
+                  <TableCell>{booking.room}</TableCell>
+                  <TableCell>{booking.date}</TableCell>
+                  <TableCell>{booking.startTime}</TableCell>
+                  <TableCell>{booking.endTime}</TableCell>
+                  <TableCell>{booking.meetingType}</TableCell>
+                  <TableCell>{getStatusChip(booking.status)}</TableCell>
+                  <TableCell>
+                    {booking.status === "pending" && (
+                      <>
+                        <Tooltip title="Edit">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleEdit(booking)}
+                            className="action-button"
+                            sx={{ color: "#667eea" }}
+                          >
+                            <Edit />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Cancel">
+                          <IconButton
+                            size="small"
+                            color="error"
+                            onClick={() => handleCancel(booking._id)}
+                            className="action-button"
+                          >
+                            <Cancel />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                    {booking.status === "approved" &&
+                      booking.meetingType === "Microsoft Teams" &&
+                      booking.meetingLink && (
+                        <Tooltip title="Join Teams Meeting">
+                          <Button
+                            size="small"
+                            onClick={() =>
+                              handleJoinMeeting(booking.meetingLink)
+                            }
+                            className="join-meeting-button"
+                            startIcon={<VideoCall />}
+                          >
+                            Join
+                          </Button>
+                        </Tooltip>
+                      )}
+                    {booking.status === "ongoing" && (
+                      <>
+                        {booking.meetingLink && (
+                          <Tooltip title="Join Meeting">
+                            <Button
+                              size="small"
+                              onClick={() => handleJoinMeeting(booking.meetingLink)}
+                              className="join-meeting-button"
+                              startIcon={<VideoCall />}
+                            >
+                              Join
+                            </Button>
+                          </Tooltip>
+                        )}
+                        <Tooltip title="Complete">
+                          <IconButton
+                            size="small"
+                            color="success"
+                            onClick={() => handleCloseBooking(booking._id)}
+                            className="action-button"
+                          >
+                            <CheckCircle />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+
+      {/* Edit Booking Dialog */}
+      <Dialog
+        open={editDialogOpen}
+        onClose={() => {
+          setEditDialogOpen(false);
+          setConflictDetails(null);
+        }}
+        fullWidth
+        maxWidth="sm"
+        className="booking-dialog"
+      >
+        <DialogTitle>Edit Booking</DialogTitle>
+        <DialogContent>
+          {conflictDetails && (
+            <div className="conflict-banner">
+              <span className="msg-icon" role="img" aria-label="Conflict">⚠️</span>
+              <span>
+                {conflictDetails.message}
+                {conflictDetails.room && (
+                  <>
+                    <br />
+                    <b>Room:</b> {conflictDetails.room} <b>Date:</b> {conflictDetails.date} <b>Time:</b> {conflictDetails.startTime} - {conflictDetails.endTime}
+                  </>
+                )}
+              </span>
+            </div>
+          )}
+          <TextField
+            label="Room"
+            value={room}
+            onClick={() => setRoomModalOpen(true)}
+            fullWidth
+            margin="normal"
+            InputProps={{ readOnly: true }}
+          />
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                type="date"
+                name="date"
+                label="Date"
+                fullWidth
+                margin="normal"
+                InputProps={{
+                  inputProps: {
+                    min: new Date().toISOString().split("T")[0], // disables past dates
+                  },
+                }}
+                InputLabelProps={{ shrink: true }}
+                value={updatedData.date}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                type="time"
+                name="startTime"
+                label="Start Time"
+                fullWidth
+                margin="normal"
+                InputLabelProps={{ shrink: true }}
+                value={updatedData.startTime}
+                onChange={handleInputChange}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                type="time"
+                name="endTime"
+                label="End Time"
+                fullWidth
+                margin="normal"
+                InputLabelProps={{ shrink: true }}
+                value={updatedData.endTime}
+                onChange={handleInputChange}
+              />
+            </Grid>
+          </Grid>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => {
+            setEditDialogOpen(false);
+            setConflictDetails(null);
+          }}>Cancel</Button>
+          <Button variant="contained" onClick={handleUpdate} disabled={!!conflictDetails}>
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Room Selection Dialog */}
+      <Dialog
+        open={roomModalOpen}
+        onClose={() => setRoomModalOpen(false)}
+        maxWidth="md"
+        fullWidth
+        className="booking-dialog"
+      >
+        <DialogTitle>Select a Room</DialogTitle>
+        <DialogContent>
+          <Grid container spacing={2}>
+            {roomOptions.map((option) => (
+              <Grid item xs={12} sm={6} md={4} key={option.name}>
+                <Card
+                  className={`room-card ${room === option.name ? "selected" : ""}`}
+                >
+                  <CardActionArea
+                    onClick={() => {
+                      setRoom(option.name);
+                      setRoomModalOpen(false);
+                    }}
+                  >
+                    <CardMedia
+                      component="img"
+                      height="140"
+                      image={option.image}
+                      alt={option.name}
+                    />
+                    <CardContent>
+                      <Typography variant="h6" align="center">
+                        {option.name}
+                      </Typography>
+                    </CardContent>
+                  </CardActionArea>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </DialogContent>
+      </Dialog>
+
+      {/* Snackbar */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        className="custom-snackbar"
+      >
+        <Alert
+          severity={snackbar.severity}
+          variant="filled"
+          onClose={handleCloseSnackbar}
+          sx={{
+            width: "100%",
+            backgroundColor: "transparent",
+            boxShadow: "none",
+            color: "inherit",
+          }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
+    </Box>
   );
 };
 
-export default BookingForm;
+export default MyBookings;

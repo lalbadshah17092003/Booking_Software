@@ -1,0 +1,86 @@
+.phr-filter-bar {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.phr-completion-panel{
+  color: #000000;
+}
+.phr-search-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  outline: none;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.phr-search-input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 4px rgba(0, 123, 255, 0.4);
+}
+
+.phr-status-filter {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: white;
+  font-size: 14px;
+}
+
+
+/* Buttons */
+.btn {
+  background: transparent;
+  color: #eaf4ff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer;
+  margin-left: 8px;
+ 
+}
+.btn.primary {
+  background: linear-gradient(135deg,#007bff66,#00d4ff44);
+  color: white;
+  border: none;
+}
+.btn.small {
+  padding: 6px 8px;
+  font-size: 0.9rem;
+}
+.btn.secondary {
+  border-style: dashed;
+}
+
+.btn.small{
+  background: rgba(56, 148, 190, 0.829);
+}
+.btn.small:hover{
+   background: rgba(0, 97, 177, 0.932);
+}
+
+
+
+/* Toggle Button */
+.phr-audit-btn-ahp {
+  padding: 0.6rem 1.2rem;
+  border-radius: 1rem;
+  background-color: #ebebebb9;;
+  
+  backdrop-filter: blur(12px);
+  color: #165283;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.phr-audit-btn-ahp:hover {
+  background: rgba(129, 129, 129, 0.35);
+  transform: scale(1.05);
+}

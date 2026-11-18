@@ -16,7 +16,7 @@ const SuccessfullBooking = () => {
     const fetchSuccessfulBookings = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('https://192.168.0.150:5000/api/booking/successful');
+        const response = await axios.get('https://01-30225:1010/api/booking/successful');
         setBookings(response.data);
       } catch (err) {
         setError('Failed to fetch booking data');
@@ -124,6 +124,20 @@ const SuccessfullBooking = () => {
                     </div>
                   </div>
 
+                  {/* Meeting Type */}
+                  {booking.meetingType && (
+                    <div className="meeting-type-section">
+                      <div className="detail-item">
+                        <span className="detail-icon" role="img" aria-label="meeting type">
+                          {booking.meetingType === 'Microsoft Teams' ? '🎥' : '🤝'}
+                        </span>
+                        <span className="detail-label">Type:</span>
+                        <span className="detail-value meeting-type">
+                          {booking.meetingType === 'In-Person' ? 'In-Person' : booking.meetingType}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))

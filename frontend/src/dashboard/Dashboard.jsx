@@ -2,9 +2,13 @@
 import React, { useState, useEffect, useRef } from "react";
 import Sidebar from "../Sidebar-component/Sidebar"; // Sidebar component import
 import "./dashboard.css"; // Import dashboard styles
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+// Import different components based on role
 import BookingForm from "../user/BookingForm";
+import SuccessfulBooking from "../user/SuccessfullBooking";
+import MyMeeting from "../user/MyMeeting";
 import MyCalendar from "../user/MyCalendar";
+import { useLocation } from "react-router-dom";
 import CreateUser from "../admin/CreateUser";
 import UserList from "../admin/UserList";
 import Approval from "../admin/Booked/Approval";
@@ -13,22 +17,28 @@ import FullList from "../admin/Booked/FullList";
 import OverallDashboard from "../admin/OverallDashboard";
 import Reports from "../admin/Reports";
 import axios from "axios";
-import EmailEntry from "./../admin/EmailEntry";
+import NewsBulletine from './../components/NewsBulletine';
+import BirthdayEntry from "../LandingPage/BirthdayEntry";
+import Birthdaywishes from "../LandingPage/Birthdaywishes";
+import CreateUser2 from "../IT-FORMS-SOFTWARE/ADMIN/CreateUser2"; // Importing the new CreateUser2 component
+import Chat from "../user/Chat";
 
 function Dashboard() {
-  const [selectedSection, setSelectedSection] = useState("conference");
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [role, setRole] = useState("User");
+  const [selectedSection, setSelectedSection] = useState("conference"); // Default to conference section
+  const [selectedItem, setSelectedItem] = useState(null); // Tracks selected item from the sidebar
+  const [role, setRole] = useState("User"); // Default role is 'User'
   const navigate = useNavigate();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true); // State to control sidebar visibility
   const [sessionExpired, setSessionExpired] = useState(false);
   const idleTimeoutRef = useRef(null);
-  const idleTimeLimit = 10 * 60 * 1000;
+  const idleTimeLimit = 10 * 60 * 1000; 
+  const loggedInEmployeeId = sessionStorage.getItem("employeeId");
 
   useEffect(() => {
+    // Get role from sessionStorage
     const userRole = sessionStorage.getItem("role");
     if (userRole) {
-      setRole(userRole);
+      setRole(userRole); // Set the user role if available in sessionStorage
     }
   }, []);
 
@@ -36,15 +46,18 @@ function Dashboard() {
     const employeeId = sessionStorage.getItem("employeeId");
 
     try {
-      await axios.post("https://192.168.0.150:5000/logout", { employeeId });
+      // Notify the backend to clear activeToken
+      await axios.post("https://01-30225:1010/logout", { employeeId });
     } catch (err) {
       console.error("Error during backend logout:", err);
     } finally {
+      // Clear session on frontend
       sessionStorage.removeItem("token");
       sessionStorage.removeItem("role");
       sessionStorage.removeItem("employeeId");
       sessionStorage.removeItem("requiresPasswordReset");
 
+      // Redirect to login
       navigate("/");
     }
   };
@@ -63,18 +76,20 @@ function Dashboard() {
     }, idleTimeLimit);
   };
 
+  // Handle visibility (tab/background)
   const handleVisibilityChange = () => {
     if (document.visibilityState === "visible") {
       resetIdleTimer();
     }
   };
 
+  // Init session watcher
   useEffect(() => {
     const events = ["mousemove", "keydown", "click", "scroll"];
     events.forEach((event) => window.addEventListener(event, resetIdleTimer));
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    resetIdleTimer();
+    resetIdleTimer(); // start the timer
 
     return () => {
       events.forEach((event) =>
@@ -85,6 +100,7 @@ function Dashboard() {
     };
   }, []);
 
+  // Confirm session expiry
   const handleSessionLogout = () => {
     sessionStorage.clear();
     navigate("/", { replace: true });
@@ -97,33 +113,32 @@ function Dashboard() {
     }
   }, [location.state]);
 
-  // ---------------------------------------------------------------------------
-  // Render content
-  // ---------------------------------------------------------------------------
+  // Render content dynamically based on selected section and item
   const renderContent = () => {
-    // Conference section
+    // Common logic for both Admin and User
     if (selectedSection === "conference") {
-      if (selectedItem === "booking") return <BookingForm />;
-      if (selectedItem === "calendar") return <MyCalendar />;
-
-      // Default: welcome card (unchanged)
-      return (
-        <div className="db2-welcome-card">
-          <div className="db2-card-content">
-            <h2 className="db2-welcome-title">
-              𝐖𝐞𝐥𝐜𝐨𝐦𝐞 𝐭𝐨 𝐀𝐩𝐨𝐭𝐡𝐞𝐜𝐨𝐧𝐩𝐡𝐚𝐫𝐦𝐚
-            </h2>
-            <div className="db2-welcome-sub">Caring for Humanity</div>
-
-            <div className="icon-row">
-              <span>🧪</span>
-              <span>💊</span>
-              <span>🌿</span>
-              <span>⚕️</span>
+      switch (selectedItem) {
+        case "booking":
+          return <BookingForm />;
+        case "checking":
+          return <SuccessfulBooking />;
+        case "mymeeting":
+          return <MyMeeting />;
+        case "calendar":
+          return <MyCalendar />;
+          case "chat":
+            return <Chat/>;
+           case "birthdaywishes":
+          return <Birthdaywishes employeeId={loggedInEmployeeId} />;
+        default:
+          return (
+            <div>
+              <h2 className="welcome-heading">
+                Welcome to Apothecon Pharmaceuticals Pvt. Ltd.
+              </h2>
             </div>
-          </div>
-        </div>
-      );
+          );
+      }
     }
 
     if (selectedSection === "admin") {
@@ -132,27 +147,36 @@ function Dashboard() {
         case "approval":
         case "fulllist":
         case "reports":
+        case "newsreports":
+          case "birthdayentry":
+          // Handle different admin sections based on selected item
           // Accessible to both Admin and HR
           return selectedItem === "overalldashboard" ? (
             <OverallDashboard />
           ) : selectedItem === "approval" ? (
-            <Approval />
+             <Approval />
           ) : selectedItem === "reports" ? (
-            <Reports />
-          ) : (
+              <Reports />
+          )  : selectedItem === "newsreports" ? (
+              <NewsBulletine/>
+          ) : selectedItem === "birthdayentry" ? (
+              <BirthdayEntry/>  
+          ) 
+          : (
             <FullList />
           );
 
         case "create":
         case "userlist":
         case "forgot":
-        case "emailentry":
-          // Accessible to Admin only
-          if (role === "Admin") {
+          case "createuserform":
+          // Accessible to Admin and IT Admin only
+          if (role === "Admin" || role === "IT Admin") {
             if (selectedItem === "create") return <CreateUser />;
             if (selectedItem === "userlist") return <UserList />;
-            if (selectedItem === "emailentry") return <EmailEntry />;
             if (selectedItem === "forgot") return <ForgotPassword />;
+            if (selectedItem === "createuserform") return <CreateUser2 />;
+
           } else {
             return (
               <div className="unauthorized-message">
@@ -163,16 +187,19 @@ function Dashboard() {
           }
           break;
 
+
+
         default:
           return <OverallDashboard />;
       }
     }
 
-    return null;
+    return null; // Fallback content if no valid section/item is selected
   };
 
   return (
     <div className="dashboard-container">
+      {/* Pass the role prop and sidebar state/toggle function to Sidebar */}
       {sessionExpired && (
         <div className="session-expired-modal">
           <div className="modal-content">
@@ -192,6 +219,7 @@ function Dashboard() {
         toggleSidebar={toggleSidebar}
       />
 
+      {/* Display the content based on the selected section/item */}
       <div
         className={`dashboard ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"}`}
       >

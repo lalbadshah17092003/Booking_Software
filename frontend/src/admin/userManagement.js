@@ -4,7 +4,7 @@
 
 import axios from "axios";
 
-const API_BASE = "https://192.168.0.150:5000/api";
+const API_BASE = "https://01-30225:1010/api";
 
 /**
  * Validate Employee ID (must be AP followed by 4 digits)
@@ -29,19 +29,12 @@ export function validatePassword(password) {
  * @param {object} fields
  * @returns {string|null} Error message or null if valid
  */
-export function validateEmail(email) {
-  return /^\S+@\S+\.\S+$/.test(email);
-}
-
-export function validateUserFields({ name, employeeId, email, userRole, password, confirmPassword }) {
-  if (!name || !employeeId || !email || !userRole || !password || !confirmPassword) {
+export function validateUserFields({ name, employeeId, userRole, password, confirmPassword }) {
+  if (!name || !employeeId || !userRole || !password || !confirmPassword) {
     return "All fields are required.";
   }
   if (!validateEmployeeId(employeeId)) {
     return "Employee ID must be in the format AP followed by 4 digits.";
-  }
-  if (!validateEmail(email)) {
-    return "Please enter a valid email address.";
   }
   if (!validatePassword(password)) {
     return "Password must be at least 8 characters, include a number, a letter, and a special character.";

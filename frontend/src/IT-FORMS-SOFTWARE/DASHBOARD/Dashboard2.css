@@ -1,0 +1,731 @@
+/* 🌐 Dashboard2.css - Liquid Glass UI */
+@font-face {
+  font-family: 'MyCustomFont7';
+  src: url('../../fonts/BhatikueRegular-DOXj9.otf') format('truetype');
+}
+.db2-container {
+  height: 100vh;
+  display: flex;
+  color: #165283;
+  background-color: #ebebebb9;
+  background-size: cover;
+  background-position: center;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  overflow: visible;
+  position: relative;
+  
+}
+/* ========== Sidebar ========== */
+.db2-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  max-height: 100vh;
+  transition: all 0.3s ease-in-out;
+  border-right:#165283 1px solid ;
+  border-radius: 10px 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0 3rem 0;
+  overflow: visible;
+  overflow-y: auto;
+  clip-path: inset(0 0 -100px 0);
+}
+
+/* ==== Sidebar ==== */
+.db2-sidebar {
+  overflow: visible;
+}
+
+
+.db2-sidebar.closed {
+  width: 80px;
+}
+
+.db2-sidebar-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.db2-nav-btn {
+  min-width: 48px !important; /* Keeps button width consistent */
+  justify-content: flex-start !important;
+}
+
+/* Accordion Glass Look */
+.db2-accordion {
+  
+  backdrop-filter: blur(2px);
+  margin: 0.5rem;
+  border-radius: 12px !important;
+  overflow: visible !important;
+  transition: background 0.3s ease;
+    border-right:#165283 2px solid ;
+    border-bottom: #165283 2px solid;
+}
+
+
+.db2-accordion-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #165283;
+ 
+}
+
+.db2-nav-btn {
+  width: 100%;
+  justify-content: flex-start;
+  text-transform: none;
+  margin: 0.25rem 0;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  color: #165283 !important;
+  transition: all 0.3s ease;
+  
+  
+}
+
+.db2-nav-btn:hover {
+  background: #ffffff;
+   border-left: 6px solid #00bcd4;
+   border-right: 6px solid #00bcd4;
+  transform: translateX(3px);
+}
+
+/* Logout Button */
+.db2-logout-btn {
+  margin: 1rem;
+  color: #ff6b6b !important;
+  background: rgba(255, 0, 0, 0.08);
+  border-radius: 10px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.db2-logout-btn:hover {
+  background: rgba(255, 0, 0, 0.2);
+}
+
+/* Profile Section */
+.db2-profile {
+  margin-top: auto;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* ========== Main Content ========== */
+.db2-main {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  transition: all 0.3s ease;
+  border-left: #165283 1px solid ;
+  border-radius: 10px;
+  
+}
+
+.db2-main.sidebar-open {
+  margin-left: 0;
+}
+
+.db2-main.sidebar-closed {
+  margin-left: 0;
+}
+
+
+
+/* ========== Unauthorized Section ========== */
+.db2-unauthorized {
+  text-align: center;
+  padding: 3rem;
+  background: rgba(255, 100, 100, 0.1);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  margin: 2rem auto;
+  width: 60%;
+}
+
+/* ========== Modal (Session Expired, Audit, Confirm) ========== */
+.db2-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+}
+
+.db2-modal {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  border-radius: 16px;
+  padding: 2rem;
+  width: 380px;
+  max-width: 95%;
+  text-align: center;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  animation: db2-popIn 0.3s ease;
+}
+
+@keyframes db2-popIn {
+  from {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.db2-modal h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.db2-modal p {
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  color: #ddd;
+}
+
+.db2-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.db2-btn {
+  padding: 0.6rem 1.2rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.db2-btn.db2-cancel {
+  background: rgba(255, 80, 80, 0.15);
+  color: #ff6b6b;
+}
+
+.db2-btn.db2-cancel:hover {
+  background: rgba(255, 80, 80, 0.3);
+}
+
+/* Profile Card */
+.db2-profile-card {
+  margin: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+  transition: background 0.3s ease;
+  color: #000;
+}
+.db2-profile-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.db2-profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #165283);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #fff;
+}
+.db2-profile-info {
+  flex: 1;
+}
+.db2-profile-info p {
+  margin: 0;
+  line-height: 1.2;
+
+}
+.db2-profile-info .db2-role {
+  font-size: 0.8rem;
+  color: #000000;
+  font-style: italic;
+}
+
+/* Floating Logout Button */
+.db2-logout-floating {
+  margin: 1rem auto;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 70, 70, 0.651);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: calc(100% - 2rem);
+}
+
+.db2-logout-floating:hover {
+  background: rgba(255, 80, 80, 0.3);
+  transform: translateY(-2px);
+}
+
+
+/* Entrance Animation */
+@keyframes fadeInUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+
+
+/* HTML: <div class="loader"></div> */
+.loader{
+  width: 40px;
+  aspect-ratio: 1;
+  --c:no-repeat linear-gradient(#000 0 0);
+  background: 
+    var(--c) 0    0,
+    var(--c) 0    100%, 
+    var(--c) 50%  0,  
+    var(--c) 50%  100%, 
+    var(--c) 100% 0, 
+    var(--c) 100% 100%;
+  background-size: 8px 50%;
+  animation: l7-0 1s infinite;
+  position: relative;
+  overflow: hidden;
+}
+.loader:before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #000;
+  top: calc(50% - 4px);
+  left: -8px;
+  animation: inherit;
+  animation-name: l7-1;
+}
+
+@keyframes l7-0 {
+ 16.67% {background-size:8px 30%, 8px 30%, 8px 50%, 8px 50%, 8px 50%, 8px 50%}
+ 33.33% {background-size:8px 30%, 8px 30%, 8px 30%, 8px 30%, 8px 50%, 8px 50%}
+ 50%    {background-size:8px 30%, 8px 30%, 8px 30%, 8px 30%, 8px 30%, 8px 30%}
+ 66.67% {background-size:8px 50%, 8px 50%, 8px 30%, 8px 30%, 8px 30%, 8px 30%}
+ 83.33% {background-size:8px 50%, 8px 50%, 8px 50%, 8px 50%, 8px 30%, 8px 30%}
+}
+
+@keyframes l7-1 {
+ 20%  {left:0px}
+ 40%  {left:calc(50%  - 4px)}
+ 60%  {left:calc(100% - 8px)}
+ 80%,
+ 100% {left:100%}
+}
+
+
+
+
+/* ====== COLLAPSED SIDEBAR (ICON-ONLY MODE) ====== */
+
+.db2-sidebar.closed {
+  width: 70px;
+  overflow: hidden;
+  
+}
+
+/* Accordion header centered */
+.db2-sidebar.closed .MuiAccordionSummary-root {
+  justify-content: center;
+  padding: 12px 0;
+  height: 50px;
+}
+
+/* Hide the text in accordion titles */
+.db2-sidebar.closed .db2-accordion-title {
+  font-size: 0; /* hides text */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  color: #165283;
+  
+}
+
+/* Hide expand arrows to avoid clutter */
+.db2-sidebar.closed .MuiAccordionSummary-expandIconWrapper {
+  display: none !important;
+  
+}
+
+/* Accordion details should stay visible if expanded */
+.db2-sidebar.closed .MuiAccordionDetails-root {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  gap: 6px;
+  color: rgb(0, 0, 0);
+  justify-content: center;
+
+}
+
+/* Buttons inside accordion — icons only */
+.db2-sidebar.closed .db2-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0; /* hides text */
+  min-width: 0;
+  padding: 10px;
+  border-radius: 8px;
+  width: 45px;
+  height: 40px;
+  transition: background 0.2s ease;
+  background-color: #ffffff;
+   
+}
+
+/* Keep the icons visible */
+.db2-sidebar.closed .db2-nav-btn svg {
+  font-size: 20px;
+  justify-content: center;
+  color: rgb(0, 0, 0);
+}
+
+/* Hover effect for icons */
+.db2-sidebar.closed .db2-nav-btn:hover {
+  background: rgba(250, 250, 250, 0.808);
+  
+
+}
+
+/* Profile avatar only (hide text info) */
+.db2-sidebar.closed .db2-profile-card {
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.db2-sidebar.closed .db2-profile-info {
+  display: none;
+}
+
+/* Smooth transitions */
+.db2-sidebar,
+.db2-main {
+  transition: all 0.3s ease;
+}
+
+
+
+/* ====== LOGOUT BUTTON BEHAVIOR ====== */
+
+/* Normal state (sidebar open) */
+.db2-logout-floating {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  margin: 15px auto;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 80%;
+}
+
+.db2-logout-floating:hover {
+  background: #dc2626;
+}
+
+/* ====== Collapsed Sidebar (icon-only logout) ====== */
+.db2-sidebar.closed .db2-logout-floating {
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  font-size: 0; /* hide text */
+  border-radius: 40%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ef4444;
+  margin: 10px auto;
+}
+
+.db2-sidebar.closed .db2-logout-floating:hover {
+  background: #dc2626;
+}
+
+/* Keep the icon visible */
+.db2-sidebar.closed .db2-logout-floating svg,
+.db2-sidebar.closed .db2-logout-floating::before {
+  font-size: 22px;
+  color: #fff;
+}
+
+
+.db2-nav-btn.active {
+  background: #165283 !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.db2-nav-btn.active svg {
+  color: #00bcd4 !important;
+}
+
+
+
+
+
+
+
+/* Main card container – clean white with blue accents */
+.db2-welcome-card {
+  
+  border-radius: 2.5rem;
+  padding: 3.5rem 3rem;
+  box-shadow: 
+    0 25px 50px rgba(20, 60, 140, 0.12),
+    0 8px 20px rgba(15, 45, 120, 0.08),
+    0 2px 6px rgba(10, 30, 90, 0.05);
+  border: 1px solid rgba(180, 200, 230, 0.5);
+  min-height: 100%;
+  max-height: 100%;
+  width: 100%;
+  text-align: center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1), box-shadow 0.4s ease;
+  animation: cardFloat 2.8s infinite ease-in-out;
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* Subtle blue glow behind card */
+.db2-welcome-card::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at center, rgba(70, 130, 220, 0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Top blue accent bar */
+.top-accent {
+  width: 80px;
+  height: 5px;
+  background: linear-gradient(90deg, #1a56db, #3b82f6, #60a5fa);
+  border-radius: 10px;
+  margin: 0 auto 2rem;
+  animation: accentPulse 2.5s ease-in-out infinite;
+}
+
+@keyframes accentPulse {
+  0%, 100% { 
+    width: 80px;
+    opacity: 0.8;
+  }
+  50% { 
+    width: 120px;
+    opacity: 1;
+  }
+}
+
+/* Subtle floating animation for the card */
+@keyframes cardFloat {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.db2-welcome-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 
+    0 35px 60px rgba(20, 60, 140, 0.18),
+    0 12px 28px rgba(15, 45, 120, 0.1),
+    0 2px 8px rgba(10, 30, 90, 0.06);
+  animation-play-state: paused;
+}
+
+/* Title styling – elegant blue gradient */
+.db2-welcome-title {
+  font-family: 'Cormorant Garamond', 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: clamp(2.7rem, 10vw, 4.3rem);
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  margin: 0.25rem 0 0.75rem;
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(135deg, #165283 0%, #165283 35%, #165283 65%, #165283 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 4px rgba(30, 80, 200, 0.15));
+  animation: titleReveal 1.4s cubic-bezier(0.23, 1, 0.32, 1) forwards, gentleShimmer 4s infinite alternate;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Graceful entrance animation */
+@keyframes titleReveal {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.2em;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.03em;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Soft shimmer effect on the text */
+@keyframes gentleShimmer {
+  0% {
+    filter: drop-shadow(0 2px 4px rgba(30, 80, 200, 0.12));
+  }
+  100% {
+    filter: drop-shadow(0 3px 8px rgba(30, 80, 200, 0.22));
+  }
+}
+
+/* Subtitle – blue-gray uppercase */
+.db2-welcome-sub {
+  font-family: Snell Roundhand, cursive;
+  font-weight: 500;
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #4a6fa5;
+  margin-top: -0.2rem;
+  margin-bottom: 1.2rem;
+  opacity: 0.85;
+  display: inline-block;
+  padding: 0.5rem 1.8rem;
+  animation: fadeInSub 1.8s ease-out;
+}
+
+@keyframes fadeInSub {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 0.85; transform: translateY(0); }
+}
+
+/* Decorative divider */
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 280px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b0c8e8, #7aa3d8, #b0c8e8, transparent);
+}
+
+.divider-icon {
+  color: #3b82f6;
+  font-size: 0.9rem;
+  opacity: 0.7;
+  animation: rotateIcon 4s linear infinite;
+}
+
+@keyframes rotateIcon {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Additional layout container */
+.db2-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon row with blue tones */
+.icon-row {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  margin-top: 0.8rem;
+  font-size: 1.6rem;
+  opacity: 0.75;
+  animation: fadeInSub 2s ease;
+}
+
+.icon-row span {
+  transition: transform 0.3s ease, filter 0.2s;
+  filter: grayscale(0%);
+}
+
+.icon-row span:hover {
+  transform: translateY(-5px) scale(1.15);
+  filter: drop-shadow(0 4px 8px rgba(30, 80, 200, 0.3));
+  opacity: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 550px) {
+  .db2-welcome-card {
+    padding: 2.5rem 1.8rem;
+    border-radius: 2rem;
+  }
+  .db2-welcome-title {
+    font-size: 2.2rem;
+  }
+  .db2-welcome-sub {
+    font-size: 0.85rem;
+    padding: 0.4rem 1.2rem;
+    letter-spacing: 0.2em;
+  }
+  .icon-row {
+    gap: 1.4rem;
+    font-size: 1.4rem;
+  }
+}

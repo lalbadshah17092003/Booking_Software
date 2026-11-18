@@ -1,0 +1,30 @@
+.under-development {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;               /* Full screen height */
+  font-size: 2.5rem;           /* Big, readable text */
+  font-weight: 600;
+  color: #0f816a;              /* Soft green accent */
+  background: #2e5261;         /* Gradient background */
+  background: linear-gradient(135deg, #2c5364, #203a43, #0f2027);
+  text-align: center;
+  letter-spacing: 1.5px;
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 20px 40px;
+  margin: 0;
+}
+.under-development {
+  animation: fadeIn 1.5s ease-in-out, float 3s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}

@@ -60,7 +60,7 @@ try {
   console.log('Manual steps to generate certificates:');
   console.log('1. Open terminal/command prompt');
   console.log('2. Navigate to the backend directory');
-  console.log('3. Run: openssl req -x509 -newkey rsa:4096 -keyout ssl/server.key -out ssl/server.cert -days 365 -nodes -subj "/C=US/ST=State/L=City/O=Organization/CN=192.168.0.150" -addext "subjectAltName=DNS:localhost,DNS:192.168.0.150,IP:127.0.0.1,IP:192.168.0.150"');
+  console.log('3. Run: openssl req -x509 -newkey rsa:4096 -keyout ssl/server.key -out ssl/server.cert -days 365 -nodes -subj "/C=US/ST=State/L=City/O=Organization/CN=192.168.0.64" -addext "subjectAltName=DNS:localhost,DNS:192.168.0.64,IP:127.0.0.1,IP:192.168.0.64"');
   console.log('4. Follow the prompts (you can use default values for development)');
   process.exit(1);
 } 

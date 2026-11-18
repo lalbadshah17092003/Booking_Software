@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { Pie, Bar, Line } from "react-chartjs-2";
+import { Pie, Bar, Line, Doughnut } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -43,7 +43,7 @@ const OverallDashboard = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          "https://192.168.0.150:5000/api/booking"
+          "https://01-30225:1010/api/booking"
         );
         setBookings(response.data);
       } catch (err) {
@@ -80,6 +80,7 @@ const OverallDashboard = () => {
     const roomCounts = {};
     const dailyBookings = {};
     const userCounts = {};
+    const meetingTypeCounts = {};
     const dailyMeetingHours = {};
 
     filteredBookings.forEach((booking) => {
@@ -94,6 +95,9 @@ const OverallDashboard = () => {
       
       // User counts
       userCounts[booking.empName] = (userCounts[booking.empName] || 0) + 1;
+      
+      // Meeting type counts
+      meetingTypeCounts[booking.meetingType] = (meetingTypeCounts[booking.meetingType] || 0) + 1;
       
       // Daily meeting hours calculation
       if (booking.startTime && booking.endTime) {
@@ -113,6 +117,7 @@ const OverallDashboard = () => {
       roomCounts,
       dailyBookings,
       userCounts,
+      meetingTypeCounts,
       dailyMeetingHours
     };
   };
@@ -219,6 +224,19 @@ const pieData = {
       borderColor: "#8e44ad",
       borderWidth: 2,
       borderRadius: 5
+    }]
+  };
+
+  // Meeting types doughnut chart
+  const meetingTypeData = {
+    labels: Object.keys(analytics.meetingTypeCounts).map(type => 
+      type === "In-Person" ? "In-Person" : type
+    ),
+    datasets: [{
+      data: Object.values(analytics.meetingTypeCounts),
+      backgroundColor: ["#3498db", "#e74c3c", "#2ecc71"],
+      borderWidth: 2,
+      borderColor: "#fff"
     }]
   };
 
@@ -361,6 +379,13 @@ const pieData = {
           </div>
         </div>
 
+        {/* Meeting Types */}
+        <div className="chart-card">
+          <h3>Meeting Type Distribution</h3>
+          <div className="chart-container">
+            <Doughnut data={meetingTypeData} options={chartOptions} />
+          </div>
+        </div>
       </div>
 
       {/* Detailed Statistics */}

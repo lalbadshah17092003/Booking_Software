@@ -41,7 +41,7 @@ const LandingPage = () => {
           <div className="gradient-overlay" />
           <div className="hero-content">
             <motion.button
-              onClick={() => navigate("/login")}
+              onClick={() => navigate("/main-dashboard")}
                className="scroll-button"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}

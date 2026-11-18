@@ -1,0 +1,135 @@
+/* Overlay */
+.arm-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+    background: rgba(158, 158, 158, 0.582);
+  backdrop-filter: blur(8px);
+  z-index: 2000;
+}
+
+/* Modal */
+.arm-modal {
+ background: rgb(255, 255, 255);
+  backdrop-filter: blur(12px);
+  border-radius: 1rem;
+  padding: 1rem 1.2rem;
+  width: 85%;
+  max-width: 500px;
+ color: #165283;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  animation: fadeInUp 0.25s ease;
+}
+
+/* Title */
+.arm-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 2rem;
+  text-align: center;
+  border-bottom: #165283 3px solid;
+}
+.arm-title h3{
+  
+  margin-bottom: 1rem;
+  
+}
+
+
+/* Grid for checkboxes */
+.arm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.arm-grid label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+/* Inputs */
+.arm-input {
+  background: rgba(12, 239, 255, 0.08);
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.6rem;
+   color: #165283;
+  width: 100%;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.arm-remarks {
+  width: 90%;
+  min-height: 55px;
+  margin-top: 0.8rem;
+  resize: vertical;
+   color: #000000;
+   border: #000000 1px solid;
+}
+
+/* Buttons */
+.arm-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: 0.2s;
+}
+
+.arm-btn:hover {
+  transform: scale(1.05);
+}
+
+
+.arm-save {
+  background: rgba(0, 200, 120, 0.377);
+  color: #000000;
+}
+
+.arm-save:hover {
+  background: rgb(0, 99, 30);
+  color: #ffffff;
+}
+
+.arm-cancel {
+  background: rgba(255, 80, 80, 0.384);
+  color: #000000;
+}
+.arm-cancel:hover {
+  background: rgb(255, 1, 1);
+  color: #ffffff;
+}
+
+
+
+
+
+/* Actions */
+.arm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

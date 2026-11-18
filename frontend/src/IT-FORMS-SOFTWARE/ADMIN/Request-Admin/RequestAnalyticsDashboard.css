@@ -1,0 +1,863 @@
+/* SAP Fiori Design System - Analytics Dashboard */
+
+/* Variables - SAP Fiori Color Palette */
+:root {
+  --sap-primary-1: #0a6ed1;
+  --sap-primary-2: #085caf;
+  --sap-primary-3: #064a8d;
+  --sap-primary-bg: #e7f0fa;
+  
+  --sap-secondary-1: #6a6e70;
+  --sap-secondary-2: #32363a;
+  
+  --sap-success: #107e3e;
+  --sap-success-bg: #e7f4ea;
+  --sap-error: #bb0600;
+  --sap-error-bg: #ffeae9;
+  --sap-warning: #e78c07;
+  --sap-warning-bg: #fff4e5;
+  --sap-info: #2e7eb0;
+  --sap-info-bg: #e6f2f9;
+  
+  --sap-neutral-1: #ffffff;
+  --sap-neutral-2: #f7f7f7;
+  --sap-neutral-3: #efefef;
+  --sap-neutral-4: #e5e5e5;
+  --sap-neutral-5: #d9d9d9;
+  --sap-neutral-6: #999999;
+  --sap-neutral-7: #666666;
+  --sap-neutral-8: #333333;
+  
+  --sap-border: #e0e0e0;
+  --sap-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --sap-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.12);
+  
+  --sap-font-family: "72", "72full", Arial, Helvetica, sans-serif;
+  --sap-font-size-small: 0.75rem;
+  --sap-font-size-medium: 0.875rem;
+  --sap-font-size-large: 1rem;
+  --sap-font-size-xlarge: 1.25rem;
+  --sap-font-size-xxlarge: 1.5rem;
+}
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--sap-font-family);
+  font-size: var(--sap-font-size-medium);
+  color: var(--sap-neutral-8);
+ 
+}
+
+/* Dashboard Container */
+.sap-dashboard {
+  min-height: 100vh;
+  
+}
+
+/* SAP Shell */
+.sap-shell {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+/* Shell Header */
+.sap-shell-header {
+  background: linear-gradient(135deg, var(--sap-primary-1) 0%, var(--sap-primary-3) 100%);
+  color: white;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.sap-shell-header-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sap-app-icon {
+  font-size: 2rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.sap-app-title {
+  font-size: var(--sap-font-size-xxlarge);
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.sap-shell-header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sap-user-name {
+  font-size: var(--sap-font-size-medium);
+  opacity: 0.9;
+}
+
+.sap-avatar {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: var(--sap-font-size-large);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sap-avatar:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+/* Shell Content */
+.sap-shell-content {
+  padding: 2rem;
+}
+
+/* Tiles Grid - SAP Fiori Tiles */
+.sap-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sap-tile {
+  background: var(--sap-neutral-1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid var(--sap-border);
+  position: relative;
+  overflow: hidden;
+}
+
+.sap-tile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sap-primary-1);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.sap-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sap-shadow-hover);
+  border-color: var(--sap-primary-1);
+}
+
+.sap-tile:hover::before {
+  transform: scaleX(1);
+}
+
+.sap-tile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.sap-tile-icon {
+  font-size: 2.5rem;
+}
+
+.sap-tile-trend {
+  font-size: var(--sap-font-size-small);
+  color: var(--sap-success);
+  background: var(--sap-success-bg);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.sap-tile-content {
+  margin-bottom: 1rem;
+}
+
+.sap-tile-title {
+  color: var(--sap-neutral-6);
+  font-size: var(--sap-font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.sap-tile-value {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--sap-neutral-8);
+  line-height: 1;
+}
+
+.sap-tile-footer {
+  border-top: 1px solid var(--sap-border);
+  padding-top: 1rem;
+}
+
+.sap-tile-link {
+  color: var(--sap-primary-1);
+  font-size: var(--sap-font-size-small);
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.sap-tile:hover .sap-tile-link {
+  color: var(--sap-primary-2);
+}
+
+/* Sections Grid */
+.sap-sections-grid {
+  display: grid;
+ 
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sap-section {
+  background: var(--sap-neutral-1);
+  border-radius: 12px;
+  border: 1px solid var(--sap-border);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.sap-section:hover {
+  box-shadow: var(--sap-shadow);
+}
+
+.sap-section-header {
+  padding: 1.25rem 1.5rem;
+  background: var(--sap-neutral-2);
+  border-bottom: 1px solid var(--sap-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sap-section-header h3 {
+  font-size: var(--sap-font-size-large);
+  font-weight: 500;
+  color: var(--sap-neutral-8);
+}
+
+.sap-section-icon {
+  font-size: 1.25rem;
+  color: var(--sap-primary-1);
+}
+
+.sap-section-content {
+  padding: 1.5rem;
+}
+
+/* Action Bar */
+.sap-action-bar {
+  background: var(--sap-neutral-1);
+  border-radius: 12px;
+  border: 1px solid var(--sap-border);
+  overflow: hidden;
+}
+
+.sap-action-bar-header {
+  padding: 1.25rem 1.5rem;
+  background: var(--sap-neutral-2);
+  border-bottom: 1px solid var(--sap-border);
+}
+
+.sap-action-bar-header h3 {
+  font-size: var(--sap-font-size-large);
+  font-weight: 500;
+}
+
+.sap-action-buttons {
+  padding: 1.5rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* SAP Fiori Buttons */
+.sap-button {
+  padding: 0.625rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--sap-font-family);
+  font-size: var(--sap-font-size-medium);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sap-button-primary {
+  background: var(--sap-primary-1);
+  color: white;
+}
+
+.sap-button-primary:hover {
+  background: var(--sap-primary-2);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(10, 110, 209, 0.3);
+}
+
+.sap-button-secondary {
+  background: var(--sap-neutral-1);
+  color: var(--sap-primary-1);
+  border: 1px solid var(--sap-primary-1);
+}
+
+.sap-button-secondary:hover {
+  background: var(--sap-primary-bg);
+  transform: translateY(-1px);
+}
+
+.sap-button-tertiary {
+  background: var(--sap-neutral-3);
+  color: var(--sap-neutral-7);
+}
+
+.sap-button-tertiary:hover {
+  background: var(--sap-neutral-4);
+}
+
+.sap-button-small {
+  padding: 0.5rem 1rem;
+  font-size: var(--sap-font-size-small);
+}
+
+/* Modal - SAP Fiori Dialog */
+.sap-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: sap-fade-in 0.3s ease;
+}
+
+@keyframes sap-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sap-modal {
+  background: var(--sap-neutral-1);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 1400px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: sap-slide-up 0.3s ease;
+}
+
+@keyframes sap-slide-up {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sap-modal-header {
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--sap-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--sap-neutral-2);
+  border-radius: 16px 16px 0 0;
+}
+
+.sap-modal-header-content {
+  flex: 1;
+}
+
+.sap-modal-title {
+  font-size: var(--sap-font-size-xlarge);
+  font-weight: 500;
+  color: var(--sap-neutral-8);
+  margin-bottom: 0.25rem;
+}
+
+.sap-modal-subtitle {
+  font-size: var(--sap-font-size-small);
+  color: var(--sap-neutral-6);
+}
+
+.sap-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--sap-neutral-6);
+  padding: 0.5rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.sap-modal-close:hover {
+  background: var(--sap-neutral-3);
+  color: var(--sap-neutral-8);
+}
+
+/* Filter Bar */
+.sap-filter-bar {
+  padding: 1rem 1rem;
+  background: var(--sap-neutral-1);
+  border-bottom: 1px solid var(--sap-border);
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.sap-search-field {
+  flex: 1;
+  min-width: 250px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sap-search-icon {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--sap-neutral-6);
+  font-size: 1rem;
+}
+
+.sap-search-input {
+  width: 100%;
+  padding: 0.625rem 2rem 0.625rem 2.25rem;
+  border: 1px solid var(--sap-border);
+  border-radius: 6px;
+  font-family: var(--sap-font-family);
+  font-size: var(--sap-font-size-medium);
+  transition: all 0.3s ease;
+}
+
+.sap-search-input:focus {
+  outline: none;
+  border-color: var(--sap-primary-1);
+  box-shadow: 0 0 0 2px rgba(10, 110, 209, 0.1);
+}
+
+.sap-search-clear {
+  position: absolute;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--sap-neutral-6);
+  font-size: 1rem;
+  padding: 0.25rem;
+  border-radius: 4px;
+}
+
+.sap-search-clear:hover {
+  background: var(--sap-neutral-3);
+  color: var(--sap-neutral-8);
+}
+
+.sap-filter-group {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sap-select {
+  padding: 0.625rem 2rem 0.625rem 0.75rem;
+  border: 1px solid var(--sap-border);
+  border-radius: 6px;
+  font-family: var(--sap-font-family);
+  font-size: var(--sap-font-size-medium);
+  background: var(--sap-neutral-1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+}
+
+.sap-select:hover {
+  border-color: var(--sap-primary-1);
+}
+
+.sap-select:focus {
+  outline: none;
+  border-color: var(--sap-primary-1);
+}
+
+/* Table Container */
+.sap-table-container {
+  flex: 1;
+  overflow-x: auto;
+  padding: 0 2rem;
+  max-height: calc(90vh - 280px);
+  overflow-y: auto;
+}
+
+.sap-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--sap-font-size-medium);
+}
+
+.sap-table thead {
+  background: var(--sap-neutral-2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.sap-table th {
+  text-align: left;
+  padding: 1rem;
+  font-weight: 500;
+  color: var(--sap-neutral-7);
+  border-bottom: 1px solid var(--sap-border);
+  white-space: nowrap;
+}
+
+.sap-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--sap-border);
+  color: var(--sap-neutral-8);
+}
+
+.sap-table-row {
+  transition: background-color 0.3s ease;
+}
+
+.sap-table-row:hover {
+  background-color: var(--sap-neutral-2);
+}
+
+/* User Info */
+.sap-user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sap-avatar-small {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--sap-primary-1) 0%, var(--sap-primary-3) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: var(--sap-font-size-small);
+}
+
+.sap-user-name {
+  font-weight: 500;
+}
+
+.sap-employee-id {
+  font-family: monospace;
+  color: var(--sap-neutral-6);
+}
+
+/* Badges */
+.sap-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: var(--sap-font-size-small);
+  font-weight: 500;
+}
+
+.sap-annexure-1 {
+  background: var(--sap-info-bg);
+  color: var(--sap-info);
+}
+
+.sap-annexure-2 {
+  background: var(--sap-warning-bg);
+  color: var(--sap-warning);
+}
+
+.sap-status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: var(--sap-font-size-small);
+  font-weight: 500;
+}
+
+.sap-status-pending {
+  background: var(--sap-warning-bg);
+  color: var(--sap-warning);
+}
+
+.sap-status-approved {
+  background: var(--sap-success-bg);
+  color: var(--sap-success);
+}
+
+.sap-status-rejected {
+  background: var(--sap-error-bg);
+  color: var(--sap-error);
+}
+
+.sap-status-in-review {
+  background: var(--sap-info-bg);
+  color: var(--sap-info);
+}
+
+.sap-details-cell {
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sap-neutral-6);
+  font-size: var(--sap-font-size-small);
+}
+
+/* Modal Footer */
+.sap-modal-footer {
+  padding: 1.5rem 2rem;
+  border-top: 1px solid var(--sap-border);
+  background: var(--sap-neutral-2);
+  border-radius: 0 0 16px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sap-footer-info {
+  color: var(--sap-neutral-6);
+  font-size: var(--sap-font-size-small);
+}
+
+.sap-record-count {
+  font-weight: 500;
+}
+
+.sap-footer-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* Empty State */
+.sap-empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.sap-empty-state-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.sap-empty-state-text {
+  font-size: var(--sap-font-size-large);
+  color: var(--sap-neutral-7);
+  margin-bottom: 0.5rem;
+}
+
+.sap-empty-state-subtext {
+  font-size: var(--sap-font-size-small);
+  color: var(--sap-neutral-6);
+}
+
+/* Loading State */
+.sap-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--sap-neutral-1);
+}
+
+.sap-loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--sap-border);
+  border-top-color: var(--sap-primary-1);
+  border-radius: 50%;
+  animation: sap-spin 0.8s linear infinite;
+}
+
+@keyframes sap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sap-loading-text {
+  margin-top: 1rem;
+  color: var(--sap-neutral-6);
+}
+
+/* Error State */
+.sap-error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: var(--sap-neutral-1);
+  text-align: center;
+}
+
+.sap-error-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+}
+
+.sap-error-title {
+  font-size: var(--sap-font-size-xlarge);
+  color: var(--sap-error);
+  margin-bottom: 0.5rem;
+}
+
+.sap-error-message {
+  color: var(--sap-neutral-6);
+  margin-bottom: 1.5rem;
+}
+
+.sap-error-retry {
+  padding: 0.75rem 1.5rem;
+  background: var(--sap-error);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--sap-font-family);
+  font-size: var(--sap-font-size-medium);
+  transition: all 0.3s ease;
+}
+
+.sap-error-retry:hover {
+  background: #a00500;
+  transform: translateY(-1px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .sap-shell-content {
+    padding: 1rem;
+  }
+  
+  .sap-tiles-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sap-sections-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sap-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .sap-search-field {
+    width: 100%;
+  }
+  
+  .sap-filter-group {
+    width: 100%;
+    flex-direction: column;
+  }
+  
+  .sap-select {
+    width: 100%;
+  }
+  
+  .sap-modal {
+    width: 95%;
+    max-height: 95vh;
+  }
+  
+  .sap-modal-header {
+    padding: 1rem;
+  }
+  
+  .sap-filter-bar {
+    padding: 1rem;
+  }
+  
+  .sap-table-container {
+    padding: 0 1rem;
+  }
+  
+  .sap-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .sap-footer-actions {
+    justify-content: center;
+  }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sap-neutral-3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--sap-neutral-5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sap-neutral-6);
+}
