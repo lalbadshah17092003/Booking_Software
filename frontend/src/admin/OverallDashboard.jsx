@@ -43,7 +43,7 @@ const OverallDashboard = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          "https://01-30225:1010/api/booking"
+          "https://apodashboard:5050/api/booking"
         );
         setBookings(response.data);
       } catch (err) {
@@ -62,12 +62,12 @@ const OverallDashboard = () => {
   // Filter bookings based on time range and selections
   const getFilteredBookings = () => {
     const cutoffDate = moment().subtract(parseInt(timeRange), 'days').format('YYYY-MM-DD');
-    
+
     return bookings.filter((booking) => {
       const matchesRoom = selectedRoom === "all" || booking.room === selectedRoom;
       const matchesStatus = selectedStatus === "all" || booking.status === selectedStatus;
       const matchesTimeRange = moment(booking.date).isAfter(cutoffDate);
-      
+
       return matchesRoom && matchesStatus && matchesTimeRange;
     });
   };
@@ -86,25 +86,25 @@ const OverallDashboard = () => {
     filteredBookings.forEach((booking) => {
       // Status counts
       statusCounts[booking.status] = (statusCounts[booking.status] || 0) + 1;
-      
+
       // Room counts
       roomCounts[booking.room] = (roomCounts[booking.room] || 0) + 1;
-      
+
       // Daily bookings
       dailyBookings[booking.date] = (dailyBookings[booking.date] || 0) + 1;
-      
+
       // User counts
       userCounts[booking.empName] = (userCounts[booking.empName] || 0) + 1;
-      
+
       // Meeting type counts
       meetingTypeCounts[booking.meetingType] = (meetingTypeCounts[booking.meetingType] || 0) + 1;
-      
+
       // Daily meeting hours calculation
       if (booking.startTime && booking.endTime) {
         const startTime = moment(booking.startTime, 'HH:mm');
         const endTime = moment(booking.endTime, 'HH:mm');
         const duration = endTime.diff(startTime, 'hours', true);
-        
+
         if (!dailyMeetingHours[booking.date]) {
           dailyMeetingHours[booking.date] = 0;
         }
@@ -131,13 +131,13 @@ const OverallDashboard = () => {
     const pendingBookings = analytics.statusCounts.pending || 0;
     const declinedBookings = analytics.statusCounts.declined || 0;
     const completedBookings = analytics.statusCounts.completed || 0;
-    
+
     const declineRate = totalBookings > 0 ? ((declinedBookings / totalBookings) * 100).toFixed(1) : 0;
     const completionRate = totalBookings > 0 ? ((completedBookings / totalBookings) * 100).toFixed(1) : 0;
-    
+
     // Calculate average daily meeting hours
     const dailyHoursArray = Object.values(analytics.dailyMeetingHours);
-    const avgDailyMeetingHours = dailyHoursArray.length > 0 
+    const avgDailyMeetingHours = dailyHoursArray.length > 0
       ? (dailyHoursArray.reduce((a, b) => a + b, 0) / dailyHoursArray.length).toFixed(1)
       : 0;
 
@@ -157,31 +157,31 @@ const OverallDashboard = () => {
 
   // Chart Data
 
-const statusColors = {
-  approved: "#2ecc71",     // green
-  pending: "#f1c40f",      // yellow
-  declined: "#e74c3c",     // red
-  completed: "#1b53f0ff",  // blue
-  cancelled: "#9b59b6",    // purple
-  closed: "#1f2224ff",
-  ongoing:"#a120ddff",   // orange        // gray-blue
-  Default: "#b9c0c5ff"     // default/fallback
-};
+  const statusColors = {
+    approved: "#2ecc71",     // green
+    pending: "#f1c40f",      // yellow
+    declined: "#e74c3c",     // red
+    completed: "#1b53f0ff",  // blue
+    cancelled: "#9b59b6",    // purple
+    closed: "#1f2224ff",
+    ongoing: "#a120ddff",   // orange        // gray-blue
+    Default: "#b9c0c5ff"     // default/fallback
+  };
 
-// Chart Data
-const pieData = {
-  labels: Object.keys(analytics.statusCounts).map(status =>
-    status.charAt(0).toUpperCase() + status.slice(1)
-  ),
-  datasets: [{
-    data: Object.values(analytics.statusCounts),
-    backgroundColor: Object.keys(analytics.statusCounts).map(status =>
-      statusColors[status] || statusColors.Default
+  // Chart Data
+  const pieData = {
+    labels: Object.keys(analytics.statusCounts).map(status =>
+      status.charAt(0).toUpperCase() + status.slice(1)
     ),
-    borderWidth: 2,
-    borderColor: "#fff"
-  }]
-};
+    datasets: [{
+      data: Object.values(analytics.statusCounts),
+      backgroundColor: Object.keys(analytics.statusCounts).map(status =>
+        statusColors[status] || statusColors.Default
+      ),
+      borderWidth: 2,
+      borderColor: "#fff"
+    }]
+  };
 
   const barData = {
     labels: Object.keys(analytics.roomCounts),
@@ -229,7 +229,7 @@ const pieData = {
 
   // Meeting types doughnut chart
   const meetingTypeData = {
-    labels: Object.keys(analytics.meetingTypeCounts).map(type => 
+    labels: Object.keys(analytics.meetingTypeCounts).map(type =>
       type === "In-Person" ? "In-Person" : type
     ),
     datasets: [{
@@ -273,8 +273,8 @@ const pieData = {
       <div className="dashboard-header">
         <h1 className="dashboard-title">Analytics Dashboard</h1>
         <div className="dashboard-filters">
-          <select 
-            value={timeRange} 
+          <select
+            value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
             className="filter-select"
           >
@@ -283,9 +283,9 @@ const pieData = {
             <option value="90">Last 90 days</option>
             <option value="365">Last year</option>
           </select>
-          
-          <select 
-            value={selectedRoom} 
+
+          <select
+            value={selectedRoom}
             onChange={(e) => setSelectedRoom(e.target.value)}
             className="filter-select"
           >
@@ -294,9 +294,9 @@ const pieData = {
               <option key={room} value={room}>{room}</option>
             ))}
           </select>
-          
-          <select 
-            value={selectedStatus} 
+
+          <select
+            value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
             className="filter-select"
           >
@@ -319,7 +319,7 @@ const pieData = {
             <p className="kpi-value">{kpis.totalBookings}</p>
           </div>
         </div>
-        
+
         <div className="kpi-card approved">
           <div className="kpi-icon">✅</div>
           <div className="kpi-content">
@@ -327,7 +327,7 @@ const pieData = {
             <p className="kpi-value">{kpis.approvedBookings}</p>
           </div>
         </div>
-        
+
         <div className="kpi-card pending">
           <div className="kpi-icon">⏳</div>
           <div className="kpi-content">
@@ -335,7 +335,7 @@ const pieData = {
             <p className="kpi-value">{kpis.pendingBookings}</p>
           </div>
         </div>
-        
+
         <div className="kpi-card time">
           <div className="kpi-icon">⏱️</div>
           <div className="kpi-content">

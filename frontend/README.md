@@ -9,7 +9,7 @@ In the project directory, you can run:
 ### `npm start` 
 
 Runs the app in the development mode.\
-Open [http://192.168.0.37:1010](http://192.168.0.37:1010) to view it in your browser.
+Open [http://192.168.0.37:5050](http://192.168.0.37:5050) to view it in your browser.
 
 The page will reload when you make changes.\
 You may also see any lint errors in the console.

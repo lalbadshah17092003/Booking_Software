@@ -76,7 +76,7 @@ const MyBookings = () => {
         }
 
         const response = await axios.get(
-          "https://01-30225:1010/api/booking/my-booking",
+          "https://apodashboard:5050/api/booking/my-booking",
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -197,7 +197,7 @@ const MyBookings = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.put(
-        `https://01-30225:1010/update-byuser/${currentBooking._id}`,
+        `https://apodashboard:5050/update-byuser/${currentBooking._id}`,
         {
           ...updatedData,
           room,
@@ -221,7 +221,7 @@ const MyBookings = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.put(
-        `https://01-30225:1010/api/booking/${bookingId}`,
+        `https://apodashboard:5050/api/booking/${bookingId}`,
         { status: "cancelled" },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -243,7 +243,7 @@ const MyBookings = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.post(
-        "https://01-30225:1010/api/booking/close",
+        "https://apodashboard:5050/api/booking/close",
         { bookingId },
         {
           headers: { Authorization: `Bearer ${token}` },

@@ -123,7 +123,7 @@ function Sidebar({
     try {
       setLoadingMeetings(true);
       const response = await axios.get(
-        "https://01-30225:1010/api/booking/my-booking",
+        "https://apodashboard:5050/api/booking/my-booking",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -287,8 +287,8 @@ function Sidebar({
           >
             {isSidebarOpen && "Chat "}
           </Button>*/}
-        
-            <Button
+
+          <Button
             onClick={() => handleClick("conference", "birthdaywishes")}
             startIcon={<CakeIcon />}
             sx={{
@@ -342,31 +342,31 @@ function Sidebar({
               {isSidebarOpen && "Meetings"}
             </Button>
             <Button
-                  onClick={() => handleClick("admin", "reports")}
-                  startIcon={<AssessmentIcon />}
-                  sx={buttonStyle}
-                >
-                  {isSidebarOpen && " Booking Reports"}
-                </Button>
-              <Button
-                  onClick={() => handleClick("admin", "newsreports")}
-                  startIcon={<AssessmentIcon />}
-                  sx={buttonStyle}
-                >
-                  {isSidebarOpen && "News Report"}
-                </Button>
-                <Button
-                  onClick={() => handleClick("admin", "birthdayentry")}
-                  startIcon={<CakeIcon  />}
-                  sx={buttonStyle}  
-                >
-                  {isSidebarOpen && "Birthday Entry"}
-                </Button>
+              onClick={() => handleClick("admin", "reports")}
+              startIcon={<AssessmentIcon />}
+              sx={buttonStyle}
+            >
+              {isSidebarOpen && " Booking Reports"}
+            </Button>
+            <Button
+              onClick={() => handleClick("admin", "newsreports")}
+              startIcon={<AssessmentIcon />}
+              sx={buttonStyle}
+            >
+              {isSidebarOpen && "News Report"}
+            </Button>
+            <Button
+              onClick={() => handleClick("admin", "birthdayentry")}
+              startIcon={<CakeIcon />}
+              sx={buttonStyle}
+            >
+              {isSidebarOpen && "Birthday Entry"}
+            </Button>
 
 
             {(role === "Admin" || role === "IT Admin") && (
               <>
-               
+
                 <Button
                   onClick={() => handleClick("admin", "userlist")}
                   startIcon={<FormatListBulletedIcon />}

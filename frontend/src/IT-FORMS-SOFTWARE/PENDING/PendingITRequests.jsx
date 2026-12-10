@@ -83,7 +83,7 @@ const PendingITRequests = () => {
     try {
       setLoading(true);
       const res = await fetch(
-        "https://01-30225:1010/api/requests/pending/it",
+        "https://apodashboard:5050/api/requests/pending/it",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -103,7 +103,7 @@ const PendingITRequests = () => {
   const loadAssetRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/asset-request/pending/it",
+        "https://apodashboard:5050/api/asset-request/pending/it",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -123,7 +123,7 @@ const PendingITRequests = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return; // prevent duplicate fetch
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch audit logs");
@@ -139,7 +139,7 @@ const PendingITRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/it-head`,
+        `https://apodashboard:5050/api/requests/${id}/it-head`,
         {
           method: "PATCH",
           headers: {
@@ -207,8 +207,8 @@ const PendingITRequests = () => {
     try {
       const endpoint =
         selectedRevertType === "hr"
-          ? `https://01-30225:1010/api/requests/${selectedRevertId}/revert`
-          : `https://01-30225:1010/api/asset-request/${selectedRevertId}/revert`;
+          ? `https://apodashboard:5050/api/requests/${selectedRevertId}/revert`
+          : `https://apodashboard:5050/api/asset-request/${selectedRevertId}/revert`;
 
       const res = await fetch(endpoint, {
         method: "PATCH",
@@ -275,7 +275,7 @@ const PendingITRequests = () => {
     let assetData = [];
     try {
       // Backend exposes a combined endpoint that returns both HR and Asset held requests
-      const res = await fetch("https://01-30225:1010/api/requests/onhold", {
+      const res = await fetch("https://apodashboard:5050/api/requests/onhold", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -316,9 +316,9 @@ const PendingITRequests = () => {
     try {
       let endpoint;
       if (type === "hr") {
-        endpoint = `https://01-30225:1010/api/requests/${id}/resume`;
+        endpoint = `https://apodashboard:5050/api/requests/${id}/resume`;
       } else {
-        endpoint = `https://01-30225:1010/api/asset-request/${id}/resume`;
+        endpoint = `https://apodashboard:5050/api/asset-request/${id}/resume`;
       }
 
       const res = await fetch(endpoint, {
@@ -377,7 +377,7 @@ const PendingITRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/it-head`,
+        `https://apodashboard:5050/api/asset-request/${id}/it-head`,
         {
           method: "PATCH",
           headers: {
@@ -418,7 +418,7 @@ const PendingITRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/resubmit`,
+        `https://apodashboard:5050/api/asset-request/${id}/resubmit`,
         {
           method: "PUT",
           headers: {
@@ -482,7 +482,7 @@ const PendingITRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -589,8 +589,7 @@ const PendingITRequests = () => {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // Updated handleHoldAction function
@@ -609,9 +608,9 @@ const PendingITRequests = () => {
     try {
       let endpoint;
       if (selectedHoldType === "hr") {
-        endpoint = `https://01-30225:1010/api/requests/${selectedHoldId}/hold`;
+        endpoint = `https://apodashboard:5050/api/requests/${selectedHoldId}/hold`;
       } else {
-        endpoint = `https://01-30225:1010/api/asset-request/${selectedHoldId}/hold`;
+        endpoint = `https://apodashboard:5050/api/asset-request/${selectedHoldId}/hold`;
       }
 
       const res = await fetch(endpoint, {
@@ -876,32 +875,32 @@ const PendingITRequests = () => {
                 <div className="phr-segmented-control">
                   {/* Status-specific actions */}
 
-                    {req.status === "onhold" && (
-                      <button
-                        className="held-action-btn resume-btn"
-                        onClick={() => handleResumeAction(req._id, "hr")}
-                      >
-                        ▶️ Resume
-                      </button>
-                    )}
+                  {req.status === "onhold" && (
+                    <button
+                      className="held-action-btn resume-btn"
+                      onClick={() => handleResumeAction(req._id, "hr")}
+                    >
+                      ▶️ Resume
+                    </button>
+                  )}
 
-                    {req.status === "pending" && (
-                      <button
-                        className="segment hold"
-                        onClick={() => openHoldModal(req._id, "hr")}
-                      >
-                        ⏸️ Hold
-                      </button>
-                    )}
+                  {req.status === "pending" && (
+                    <button
+                      className="segment hold"
+                      onClick={() => openHoldModal(req._id, "hr")}
+                    >
+                      ⏸️ Hold
+                    </button>
+                  )}
 
-                    {(req.status === "pending" || req.status === "onhold") && (
-                      <button
-                        className="segment revert"
-                        onClick={() => openRevertModal(req._id, "hr")}
-                      >
-                        ↩️ Revert
-                      </button>
-                    )}
+                  {(req.status === "pending" || req.status === "onhold") && (
+                    <button
+                      className="segment revert"
+                      onClick={() => openRevertModal(req._id, "hr")}
+                    >
+                      ↩️ Revert
+                    </button>
+                  )}
 
                   {/* Show Approve/Decline only for pending or onhold status */}
                   {(req.status === "pending" || req.status === "onhold") && (
@@ -1043,14 +1042,14 @@ const PendingITRequests = () => {
                       <span className="info-value">
                         {req.submittedAt
                           ? new Date(req.submittedAt).toLocaleString("en-GB", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                              second: "2-digit",
-                              hour12: false,
-                            })
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                            hour12: false,
+                          })
                           : "Not available"}
                       </span>
                     </div>
@@ -1146,7 +1145,7 @@ const PendingITRequests = () => {
                       </button>
                     )}
 
-                    {["pending", "onhold","reverted"].includes(normalizedStatus) && (
+                    {["pending", "onhold", "reverted"].includes(normalizedStatus) && (
                       <button
                         className="segment revert"
                         onClick={() => openRevertModal(req._id, "asset")}
@@ -1285,7 +1284,7 @@ const PendingITRequests = () => {
                 onClick={handleHoldAction}
                 disabled={
                   processing ||
-                  !holdData.holdRemarks.trim() 
+                  !holdData.holdRemarks.trim()
                 }
               >
                 {processing ? "Processing..." : "⏸️ Confirm Hold"}
@@ -1334,9 +1333,8 @@ const PendingITRequests = () => {
             {/* ERROR MESSAGE INSIDE MODAL */}
             {modalError && (
               <p
-                className={`modal-error ${
-                  modalError.startsWith("✅") ? "success" : "error"
-                }`}
+                className={`modal-error ${modalError.startsWith("✅") ? "success" : "error"
+                  }`}
               >
                 {modalError}
               </p>
@@ -1354,9 +1352,8 @@ const PendingITRequests = () => {
 
             <div className="phr-modal-actions">
               <button
-                className={`phr-btn confirm-btn ${
-                  confirmAction.type === "approve" ? "approve" : "decline"
-                }`}
+                className={`phr-btn confirm-btn ${confirmAction.type === "approve" ? "approve" : "decline"
+                  }`}
                 onClick={handleConfirm}
               >
                 {confirmAction.type === "approve"
@@ -1436,14 +1433,14 @@ const PendingITRequests = () => {
               <p style={{ marginBottom: "0.75rem", fontWeight: 600 }}>
                 Next approval stage is: <span style={{ color: "#333" }}>
                   {(selectedAuditRequest?.status || "").toLowerCase() ===
-                  "approved"
+                    "approved"
                     ? "Request is approved"
                     : nextApprovalStage ||
-                      selectedAuditRequest?.nextStage?.name ||
-                      selectedAuditRequest?.nextApprovalStage ||
-                      selectedAuditRequest?.currentStage ||
-                      selectedAuditRequest?.stage ||
-                      "(not set)"}
+                    selectedAuditRequest?.nextStage?.name ||
+                    selectedAuditRequest?.nextApprovalStage ||
+                    selectedAuditRequest?.currentStage ||
+                    selectedAuditRequest?.stage ||
+                    "(not set)"}
                 </span>
               </p>
               {auditLogs[auditReqId] ? (
@@ -1481,8 +1478,8 @@ const PendingITRequests = () => {
 
                           {/* Human-readable changes */}
                           {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
+                            parsedRemarks.old &&
+                            parsedRemarks.new ? (
                             <div className="audit-changes">
                               {Object.keys(parsedRemarks.new).map(
                                 (rawField) => {
@@ -1492,7 +1489,7 @@ const PendingITRequests = () => {
                                   const label = fieldLabels[field] || field;
 
                                   // Handle folders separately
-                                  if (field === "folders") {  
+                                  if (field === "folders") {
                                     const oldFolders = oldVal || [];
                                     const newFolders = newVal || [];
 
@@ -1536,7 +1533,7 @@ const PendingITRequests = () => {
                                           const of = oldFolders.find(
                                             (of) => of.name === f.name
                                           );
-                                          
+
                                           return (
                                             <p key={`mod-${f.name}`}>
                                               ✏️ Folder updated:{" "}
@@ -1554,7 +1551,7 @@ const PendingITRequests = () => {
                                   return (
                                     <p key={field}>
                                       {label} - {" "}
-                                      
+
                                       <b>{formatValue(newVal)}</b>
                                     </p>
                                   );
@@ -1645,7 +1642,7 @@ const PendingITRequests = () => {
             };
 
             const res = await fetch(
-              `https://01-30225:1010/api/asset-request/${id}/modify`,
+              `https://apodashboard:5050/api/asset-request/${id}/modify`,
               {
                 method: "PATCH",
                 headers: {

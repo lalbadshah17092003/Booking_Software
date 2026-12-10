@@ -68,7 +68,7 @@ const Login2 = () => {
     };
   }, []);
 
-const isLocked = failedAttempts >= 3;
+  const isLocked = failedAttempts >= 3;
 
   useEffect(() => {
     setFailedAttempts(0);
@@ -115,7 +115,7 @@ const isLocked = failedAttempts >= 3;
       timeoutId = setTimeout(() => controller.abort(), 10000);
 
       const response = await axios.post(
-        "https://01-30225:1010/api/login2",
+        "https://apodashboard:5050/api/login2",
         { employeeId, password },
         {
           headers: { "Content-Type": "application/json" },

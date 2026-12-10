@@ -82,7 +82,7 @@ const ITRequestsList = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  
+
   // ==================== State ====================
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -110,11 +110,11 @@ const ITRequestsList = () => {
     const token = sessionStorage.getItem("token");
     const storedRoles = sessionStorage.getItem("roles");
     if (storedRoles) {
-      try { setRoles(Array.isArray(JSON.parse(storedRoles)) ? JSON.parse(storedRoles) : [storedRoles]); } 
+      try { setRoles(Array.isArray(JSON.parse(storedRoles)) ? JSON.parse(storedRoles) : [storedRoles]); }
       catch { setRoles([storedRoles]); }
     }
     if (token) {
-      try { setEmployees(jwtDecode(token)); } 
+      try { setEmployees(jwtDecode(token)); }
       catch (err) { console.error("Invalid token:", err); }
     }
     const timer = setTimeout(() => setLoading(false), 1000);
@@ -136,7 +136,7 @@ const ITRequestsList = () => {
         ...(filters.endDate && { toDate: format(filters.endDate, 'yyyy-MM-dd') }),
       });
 
-      const response = await fetch(`https://01-30225:1010/api/simplified-it-requests?${queryParams}`, {
+      const response = await fetch(`https://apodashboard:5050/api/simplified-it-requests?${queryParams}`, {
         headers: { 'Authorization': `Bearer ${getStoredValue('token')}` },
       });
 
@@ -269,7 +269,7 @@ const ITRequestsList = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             {searchTerm && (
-              <button 
+              <button
                 className="me-icon-btn"
                 style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }}
                 onClick={() => setSearchTerm('')}
@@ -278,7 +278,7 @@ const ITRequestsList = () => {
               </button>
             )}
           </div>
-          
+
           <div className="me-filter-chips">
             {QUICK_FILTERS.map(filter => (
               <button
@@ -290,9 +290,9 @@ const ITRequestsList = () => {
               </button>
             ))}
           </div>
-          
+
           <div className="me-filter-actions">
-            <button 
+            <button
               className="me-btn me-btn-outline me-btn-sm"
               onClick={(e) => setFilterAnchorEl(e.currentTarget)}
             >
@@ -312,7 +312,7 @@ const ITRequestsList = () => {
           <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600, color: '#202124' }}>
             Advanced Filters
           </Typography>
-          
+
           <FormControl fullWidth size="small" sx={{ mb: 2 }}>
             <InputLabel>Request Type</InputLabel>
             <Select
@@ -343,7 +343,7 @@ const ITRequestsList = () => {
           </LocalizationProvider>
 
           <Divider sx={{ my: 1.5 }} />
-          
+
           <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
             <Button
               size="small"
@@ -385,7 +385,7 @@ const ITRequestsList = () => {
         {/* Table */}
         <div className="me-table-container">
           {loading && <div className="me-loading-bar" />}
-          
+
           <div className="me-table-wrapper">
             <table className="me-table">
               <thead>
@@ -396,7 +396,7 @@ const ITRequestsList = () => {
                   <th>Type</th>
                   <th>Status</th>
                   <th>Submitted</th>
-                  
+
                 </tr>
               </thead>
               <tbody>
@@ -432,7 +432,7 @@ const ITRequestsList = () => {
                           )}
                         </div>
                       </td>
-                      
+
                       <td className="me-cell-employee">
                         <div className="me-employee-wrapper">
                           <div className="me-employee-avatar">
@@ -446,24 +446,24 @@ const ITRequestsList = () => {
                           </div>
                         </div>
                       </td>
-                      
+
                       <td className="me-cell-department">
                         <span className="me-department-text">{request.department}</span>
                       </td>
-                      
+
                       <td className="me-cell-type">
                         <span className={`me-type-badge ${REQUEST_TYPE_CONFIG[request.assetRequestType]?.className || 'me-type-new'}`}>
                           {REQUEST_TYPE_CONFIG[request.assetRequestType]?.label || request.assetRequestType}
                         </span>
                       </td>
-                      
+
                       <td className="me-cell-status">
                         <span className={`me-status-badge ${STATUS_DISPLAY[request.currentStatus || request.status]?.className || 'me-status-pending'}`}>
                           <span className="me-status-dot" />
                           {STATUS_DISPLAY[request.currentStatus || request.status]?.label || request.currentStatus || request.status}
                         </span>
                       </td>
-                      
+
                       <td className="me-cell-date">
                         <div className="me-date-wrapper">
                           <span className="me-date-text">
@@ -474,8 +474,8 @@ const ITRequestsList = () => {
                           </span>
                         </div>
                       </td>
-                      
-                      
+
+
                     </tr>
                   ))
                 )}
@@ -489,7 +489,7 @@ const ITRequestsList = () => {
               Showing {requests.length > 0 ? page * rowsPerPage + 1 : 0}-{Math.min((page + 1) * rowsPerPage, totalCount)} of {totalCount}
             </div>
             <div className="me-pagination-controls">
-              <select 
+              <select
                 className="me-pagination-select"
                 value={rowsPerPage}
                 onChange={(e) => { setRowsPerPage(parseInt(e.target.value)); setPage(0); }}
@@ -499,14 +499,14 @@ const ITRequestsList = () => {
                 <option value={50}>50 / page</option>
                 <option value={100}>100 / page</option>
               </select>
-              <button 
+              <button
                 className="me-pagination-btn"
                 disabled={page === 0}
                 onClick={() => setPage(0)}
               >
                 «
               </button>
-              <button 
+              <button
                 className="me-pagination-btn"
                 disabled={page === 0}
                 onClick={() => setPage(p => Math.max(0, p - 1))}
@@ -516,14 +516,14 @@ const ITRequestsList = () => {
               <span style={{ fontSize: '13px', color: '#5f6368', padding: '0 8px' }}>
                 Page {page + 1} of {Math.ceil(totalCount / rowsPerPage)}
               </span>
-              <button 
+              <button
                 className="me-pagination-btn"
                 disabled={(page + 1) * rowsPerPage >= totalCount}
                 onClick={() => setPage(p => p + 1)}
               >
                 ›
               </button>
-              <button 
+              <button
                 className="me-pagination-btn"
                 disabled={(page + 1) * rowsPerPage >= totalCount}
                 onClick={() => setPage(Math.ceil(totalCount / rowsPerPage) - 1)}
@@ -554,13 +554,13 @@ const ITRequestsList = () => {
             )}
           </DialogContent>
         </Dialog>
-        
+
 
         {/* Loading Overlay */}
         {loading && requests.length === 0 && (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0' }}>
             <div className="me-loading-spinner" />
-          </div>    
+          </div>
         )}
       </div>
     </div>

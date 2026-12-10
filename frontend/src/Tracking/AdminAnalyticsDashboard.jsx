@@ -9,11 +9,11 @@ import {
   Smartphone, Monitor, Globe, Calendar,
   Download, RefreshCw, Filter,
   Search, User, Server,
-   List, BarChart2, Shield
+  List, BarChart2, Shield
 } from "lucide-react";
 import "./AdminAnalyticsDashboard.css";
 
-const API_BASE_URL = "https://01-30225:1010";
+const API_BASE_URL = "https://apodashboard:5050";
 
 const AdminAnalyticsDashboard = () => {
   const [dashboardData, setDashboardData] = useState(null);
@@ -154,7 +154,7 @@ const AdminAnalyticsDashboard = () => {
       const response = await axios.get(
         `${API_BASE_URL}/api/admin/analytics/export-ips`
       );
-      
+
       // Create download link
       const dataStr = JSON.stringify(response.data, null, 2);
       const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -165,7 +165,7 @@ const AdminAnalyticsDashboard = () => {
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       alert(`Exported ${response.data.totalUniqueIPs} unique IP addresses`);
     } catch (error) {
       console.error("Failed to export IPs:", error);
@@ -194,10 +194,10 @@ const AdminAnalyticsDashboard = () => {
     if (activeView === "analytics") {
       fetchDashboardData();
       fetchUniqueIPs();
-    }  else if (activeView === "dashboard") {
+    } else if (activeView === "dashboard") {
       fetchDashboardStats();
     }
-    
+
     // Common real-time updates
     const realtimeInterval = setInterval(fetchRealtimeData, 30000);
     const refreshInterval = setInterval(() => {
@@ -207,7 +207,7 @@ const AdminAnalyticsDashboard = () => {
         fetchDashboardStats();
       }
     }, 60000);
-    
+
     return () => {
       clearInterval(realtimeInterval);
       clearInterval(refreshInterval);
@@ -230,12 +230,12 @@ const AdminAnalyticsDashboard = () => {
     fetchRealtimeData();
   };
 
-  
+
 
   const exportData = () => {
     let dataToExport;
     let filename;
-    
+
     if (activeView === "analytics") {
       dataToExport = dashboardData;
       filename = `analytics-${new Date().toISOString().split('T')[0]}.json`;
@@ -246,7 +246,7 @@ const AdminAnalyticsDashboard = () => {
       dataToExport = dashboardStats;
       filename = `dashboard-stats-${new Date().toISOString().split('T')[0]}.json`;
     }
-    
+
     const dataStr = JSON.stringify(dataToExport, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
@@ -274,14 +274,14 @@ const AdminAnalyticsDashboard = () => {
           <div>
             <h1 className="aad-title">
               {activeView === "analytics" && "Analytics Dashboard"}
-             
+
             </h1>
             <p className="aad-subtitle">
               {activeView === "analytics" && "Monitor your website traffic and user behavior"}
-             
+
             </p>
           </div>
-          
+
           {/* View Toggle */}
           <div className="aad-view-toggle">
             <button
@@ -291,9 +291,9 @@ const AdminAnalyticsDashboard = () => {
               <BarChart2 className="aad-icon-size" />
               Analytics
             </button>
-  
+
           </div>
-          
+
           <div className="aad-header-actions">
             {activeView === "analytics" && (
               <div className="aad-realtime-badge">
@@ -403,11 +403,10 @@ const AdminAnalyticsDashboard = () => {
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`aad-tab-button ${
-                      activeTab === tab
+                    className={`aad-tab-button ${activeTab === tab
                         ? 'aad-tab-button-active'
                         : 'aad-tab-button-inactive'
-                    }`}
+                      }`}
                   >
                     {tab.charAt(0).toUpperCase() + tab.slice(1)}
                   </button>
@@ -431,11 +430,11 @@ const AdminAnalyticsDashboard = () => {
                         <XAxis dataKey="_id" />
                         <YAxis />
                         <Tooltip />
-                        <Area 
-                          type="monotone" 
-                          dataKey="count" 
-                          stroke="#8884d8" 
-                          fill="#8884d8" 
+                        <Area
+                          type="monotone"
+                          dataKey="count"
+                          stroke="#8884d8"
+                          fill="#8884d8"
                           fillOpacity={0.3}
                         />
                       </AreaChart>
@@ -547,7 +546,7 @@ const AdminAnalyticsDashboard = () => {
                         </button>
                       </div>
                     </div>
-                    
+
                     <div className="aad-ip-table-container">
                       <table className="aad-ip-table">
                         <thead>
@@ -588,7 +587,7 @@ const AdminAnalyticsDashboard = () => {
                     {!uniqueIPsError && uniqueIPs.data.length === 0 && (
                       <div className="aad-empty-state">No IPs found</div>
                     )}
-                    
+
                     {/* Pagination */}
                     {uniqueIPs.pagination && uniqueIPs.pagination.pages > 1 && (
                       <div className="aad-pagination">
@@ -621,7 +620,7 @@ const AdminAnalyticsDashboard = () => {
                           Close
                         </button>
                       </div>
-                      
+
                       <div className="aad-ip-summary">
                         <div className="aad-ip-summary-item">
                           <span>Total Visits:</span>
@@ -640,7 +639,7 @@ const AdminAnalyticsDashboard = () => {
                           <strong>{ipActivity.summary?.uniquePagesCount}</strong>
                         </div>
                       </div>
-                      
+
                       <h4 className="aad-ip-subtitle">Most Visited Pages</h4>
                       <div className="aad-top-pages">
                         {ipActivity.topPages?.map((page, index) => (
@@ -650,7 +649,7 @@ const AdminAnalyticsDashboard = () => {
                           </div>
                         ))}
                       </div>
-                      
+
                       <h4 className="aad-ip-subtitle">Recent Activity</h4>
                       <div className="aad-ip-activity-list">
                         {ipActivity.visits?.map((visit, index) => (
@@ -663,7 +662,7 @@ const AdminAnalyticsDashboard = () => {
                           </div>
                         ))}
                       </div>
-                      
+
                       {/* Pagination for activity */}
                       {ipActivity.pagination && ipActivity.pagination.pages > 1 && (
                         <div className="aad-pagination">
@@ -714,13 +713,12 @@ const AdminAnalyticsDashboard = () => {
                           {visit.page}
                         </td>
                         <td className="aad-table-td">
-                          <span className={`aad-device-badge ${
-                            visit.deviceType === 'Mobile' 
-                              ? 'aad-device-badge-mobile' 
+                          <span className={`aad-device-badge ${visit.deviceType === 'Mobile'
+                              ? 'aad-device-badge-mobile'
                               : 'aad-device-badge-desktop'
-                          }`}>
-                            {visit.deviceType === 'Mobile' ? 
-                              <Smartphone className="aad-icon-size" /> : 
+                            }`}>
+                            {visit.deviceType === 'Mobile' ?
+                              <Smartphone className="aad-icon-size" /> :
                               <Monitor className="aad-icon-size" />
                             }
                             {visit.deviceType || 'Desktop'}
@@ -728,280 +726,280 @@ const AdminAnalyticsDashboard = () => {
                         </td>
                         <td className="aad-table-td">
                           {visit.browser || 'Unknown'}
-                    </td>
-                    <td className="aad-table-td">
-                      {new Date(visit.visitedAt).toLocaleString([], {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {(!dashboardData?.recentVisits || dashboardData.recentVisits.length === 0) && (
-            <div className="aad-empty-state">
-              No recent visits to display
-            </div>
-          )}
-        </div>
-      </>
-    )}
-
-    {/* ACCESS REQUESTS VIEW */}
-    {activeView === "access" && (
-      <>
-        {/* Access Request Stats */}
-        <div className="aad-stats-grid">
-          <StatCard
-            title="Total Requests"
-            value={accessStats?.summary?.total}
-            icon={<List className="aad-icon-size" />}
-            color="blue"
-            loading={loading}
-          />
-          <StatCard
-            title="Windows Access"
-            value={accessStats?.counts?.windows}
-            icon={<Monitor className="aad-icon-size" />}
-            color="green"
-            loading={loading}
-          />
-          <StatCard
-            title="Email Access"
-            value={accessStats?.counts?.email}
-            icon={<User className="aad-icon-size" />}
-            color="purple"
-            loading={loading}
-          />
-          <StatCard
-            title="Internet Access"
-            value={accessStats?.counts?.internet}
-            icon={<Globe className="aad-icon-size" />}
-            color="orange"
-            loading={loading}
-          />
-        </div>
-
-        {/* Access Type Breakdown */}
-        <div className="aad-full-chart-card">
-          <h3 className="aad-chart-title aad-mb-6">Access Type Distribution</h3>
-          <div className="aad-full-chart-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={[
-                    { name: 'Windows', value: accessStats?.counts?.windows || 0 },
-                    { name: 'Email', value: accessStats?.counts?.email || 0 },
-                    { name: 'Internet', value: accessStats?.counts?.internet || 0 },
-                    { name: 'Internal', value: accessStats?.counts?.internal || 0 },
-                    { name: 'Other Domain', value: accessStats?.counts?.otherdomain || 0 },
-                  ]}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                  outerRadius={80}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {[0, 1, 2, 3, 4].map((index) => (
-                    <Cell key={`cell-${index}`} fill={ACCESS_COLORS[index % ACCESS_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-      
-      </>
-    )}
-
-    {/* DASHBOARD VIEW */}
-    {activeView === "dashboard" && (
-      <>
-        {/* System Stats Cards */}
-        <div className="aad-stats-grid">
-          <StatCard
-            title="Total Access Requests"
-            value={dashboardStats?.access?.total}
-            icon={<Shield className="aad-icon-size" />}
-            color="blue"
-            loading={loading}
-          />
-          <StatCard
-            title="Total Asset Requests"
-            value={dashboardStats?.assets?.total}
-            icon={<Server className="aad-icon-size" />}
-            color="green"
-            loading={loading}
-          />
-          <StatCard
-            title="Pending Requests"
-            value={dashboardStats?.access?.statusCounts?.[0]?.count || 0}
-            icon={<Clock className="aad-icon-size" />}
-            color="orange"
-            loading={loading}
-          />
-          <StatCard
-            title="Avg Completion Days"
-            value={dashboardStats?.access?.averageCompletionTime?.[0]?.avgDays?.toFixed(1) || 0}
-            icon={<TrendingUp className="aad-icon-size" />}
-            color="purple"
-            loading={loading}
-          />
-        </div>
-
-        {/* Recent Activity */}
-        <div className="aad-chart-grid">
-          <div className="aad-chart-card">
-            <h3 className="aad-chart-title">Recent Access Requests</h3>
-            <div className="aad-activity-list">
-              {dashboardStats?.recentActivity?.access?.map((item, index) => (
-                <div key={index} className="aad-activity-item">
-                  <div className="aad-activity-info">
-                    <strong>{item.firstName} {item.lastName}</strong>
-                    <span>{item.department}</span>
-                  </div>
-                  <span className={`aad-status-badge aad-status-${item.status}`}>
-                    {item.status}
-                  </span>
+                        </td>
+                        <td className="aad-table-td">
+                          {new Date(visit.visitedAt).toLocaleString([], {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {(!dashboardData?.recentVisits || dashboardData.recentVisits.length === 0) && (
+                <div className="aad-empty-state">
+                  No recent visits to display
                 </div>
-              ))}
+              )}
             </div>
-          </div>
-          
-          <div className="aad-chart-card">
-            <h3 className="aad-chart-title">Recent Asset Requests</h3>
-            <div className="aad-activity-list">
-              {dashboardStats?.recentActivity?.assets?.map((item, index) => (
-                <div key={index} className="aad-activity-item">
-                  <div className="aad-activity-info">
-                    <strong>{item.firstName} {item.lastName}</strong>
-                    <span>{item.department}</span>
-                  </div>
-                  <span className={`aad-status-badge aad-status-${item.status}`}>
-                    {item.status}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          </>
+        )}
 
-        {/* Department Stats */}
-        <div className="aad-full-chart-card">
-          <h3 className="aad-chart-title">Top Departments by Requests</h3>
-          <div className="aad-full-chart-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={dashboardStats?.access?.departmentStats || []}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="_id" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="count" fill="#10B981" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </>
-    )}
-            {/* Unique Visitors Modal */}
-            {showUniqueVisitors && (
-              <div className="aad-modal-overlay">
-                <div className="aad-modal">
-                  <div className="aad-modal-header">
-                    <h3 className="aad-chart-title">Unique Visitors</h3>
-                    <button
-                      onClick={() => setShowUniqueVisitors(false)}
-                      className="aad-close-button"
+        {/* ACCESS REQUESTS VIEW */}
+        {activeView === "access" && (
+          <>
+            {/* Access Request Stats */}
+            <div className="aad-stats-grid">
+              <StatCard
+                title="Total Requests"
+                value={accessStats?.summary?.total}
+                icon={<List className="aad-icon-size" />}
+                color="blue"
+                loading={loading}
+              />
+              <StatCard
+                title="Windows Access"
+                value={accessStats?.counts?.windows}
+                icon={<Monitor className="aad-icon-size" />}
+                color="green"
+                loading={loading}
+              />
+              <StatCard
+                title="Email Access"
+                value={accessStats?.counts?.email}
+                icon={<User className="aad-icon-size" />}
+                color="purple"
+                loading={loading}
+              />
+              <StatCard
+                title="Internet Access"
+                value={accessStats?.counts?.internet}
+                icon={<Globe className="aad-icon-size" />}
+                color="orange"
+                loading={loading}
+              />
+            </div>
+
+            {/* Access Type Breakdown */}
+            <div className="aad-full-chart-card">
+              <h3 className="aad-chart-title aad-mb-6">Access Type Distribution</h3>
+              <div className="aad-full-chart-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={[
+                        { name: 'Windows', value: accessStats?.counts?.windows || 0 },
+                        { name: 'Email', value: accessStats?.counts?.email || 0 },
+                        { name: 'Internet', value: accessStats?.counts?.internet || 0 },
+                        { name: 'Internal', value: accessStats?.counts?.internal || 0 },
+                        { name: 'Other Domain', value: accessStats?.counts?.otherdomain || 0 },
+                      ]}
+                      cx="50%"
+                      cy="50%"
+                      labelLine={false}
+                      label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                      outerRadius={80}
+                      fill="#8884d8"
+                      dataKey="value"
                     >
-                      Close
-                    </button>
-                  </div>
-                  <div className="aad-modal-body">
-                    {uvLoading ? (
-                      <div className="aad-empty-state">Loading...</div>
-                    ) : uniqueVisitorsList.length === 0 ? (
-                      <div className="aad-empty-state">No unique visitors found</div>
-                    ) : (
-                      <div className="aad-table-wrapper">
-                        <table className="aad-table">
-                          <thead>
-                            <tr>
-                              <th>Identifier</th>
-                              <th>Visits</th>
-                              <th>First Visit</th>
-                              <th>Last Visit</th>
-                              <th>Details</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {uniqueVisitorsList.map((v, i) => {
-                              const id = v.ipAddress || v.visitorId || v._id || v.identifier || 'N/A';
-                              const visits = v.totalVisits || v.visits || v.count || 0;
-                              const first = v.firstVisit ? new Date(v.firstVisit).toLocaleString() : (v.firstVisit || '');
-                              const last = v.lastVisit ? new Date(v.lastVisit).toLocaleString() : (v.lastVisit || '');
-                              const details = v.userAgent || v.metadata || v.info || null;
-                              return (
-                                <tr key={i}>
-                                  <td className="aad-table-td aad-ip-cell">{id}</td>
-                                  <td className="aad-table-td">{visits}</td>
-                                  <td className="aad-table-td">{first}</td>
-                                  <td className="aad-table-td">{last}</td>
-                                  <td className="aad-table-td">{details ? (typeof details === 'string' ? details : JSON.stringify(details)) : '-'}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
+                      {[0, 1, 2, 3, 4].map((index) => (
+                        <Cell key={`cell-${index}`} fill={ACCESS_COLORS[index % ACCESS_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+
+          </>
+        )}
+
+        {/* DASHBOARD VIEW */}
+        {activeView === "dashboard" && (
+          <>
+            {/* System Stats Cards */}
+            <div className="aad-stats-grid">
+              <StatCard
+                title="Total Access Requests"
+                value={dashboardStats?.access?.total}
+                icon={<Shield className="aad-icon-size" />}
+                color="blue"
+                loading={loading}
+              />
+              <StatCard
+                title="Total Asset Requests"
+                value={dashboardStats?.assets?.total}
+                icon={<Server className="aad-icon-size" />}
+                color="green"
+                loading={loading}
+              />
+              <StatCard
+                title="Pending Requests"
+                value={dashboardStats?.access?.statusCounts?.[0]?.count || 0}
+                icon={<Clock className="aad-icon-size" />}
+                color="orange"
+                loading={loading}
+              />
+              <StatCard
+                title="Avg Completion Days"
+                value={dashboardStats?.access?.averageCompletionTime?.[0]?.avgDays?.toFixed(1) || 0}
+                icon={<TrendingUp className="aad-icon-size" />}
+                color="purple"
+                loading={loading}
+              />
+            </div>
+
+            {/* Recent Activity */}
+            <div className="aad-chart-grid">
+              <div className="aad-chart-card">
+                <h3 className="aad-chart-title">Recent Access Requests</h3>
+                <div className="aad-activity-list">
+                  {dashboardStats?.recentActivity?.access?.map((item, index) => (
+                    <div key={index} className="aad-activity-item">
+                      <div className="aad-activity-info">
+                        <strong>{item.firstName} {item.lastName}</strong>
+                        <span>{item.department}</span>
                       </div>
-                    )}
-                  </div>
+                      <span className={`aad-status-badge aad-status-${item.status}`}>
+                        {item.status}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
-            )}
+
+              <div className="aad-chart-card">
+                <h3 className="aad-chart-title">Recent Asset Requests</h3>
+                <div className="aad-activity-list">
+                  {dashboardStats?.recentActivity?.assets?.map((item, index) => (
+                    <div key={index} className="aad-activity-item">
+                      <div className="aad-activity-info">
+                        <strong>{item.firstName} {item.lastName}</strong>
+                        <span>{item.department}</span>
+                      </div>
+                      <span className={`aad-status-badge aad-status-${item.status}`}>
+                        {item.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Department Stats */}
+            <div className="aad-full-chart-card">
+              <h3 className="aad-chart-title">Top Departments by Requests</h3>
+              <div className="aad-full-chart-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={dashboardStats?.access?.departmentStats || []}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="_id" />
+                    <YAxis />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#10B981" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </>
+        )}
+        {/* Unique Visitors Modal */}
+        {showUniqueVisitors && (
+          <div className="aad-modal-overlay">
+            <div className="aad-modal">
+              <div className="aad-modal-header">
+                <h3 className="aad-chart-title">Unique Visitors</h3>
+                <button
+                  onClick={() => setShowUniqueVisitors(false)}
+                  className="aad-close-button"
+                >
+                  Close
+                </button>
+              </div>
+              <div className="aad-modal-body">
+                {uvLoading ? (
+                  <div className="aad-empty-state">Loading...</div>
+                ) : uniqueVisitorsList.length === 0 ? (
+                  <div className="aad-empty-state">No unique visitors found</div>
+                ) : (
+                  <div className="aad-table-wrapper">
+                    <table className="aad-table">
+                      <thead>
+                        <tr>
+                          <th>Identifier</th>
+                          <th>Visits</th>
+                          <th>First Visit</th>
+                          <th>Last Visit</th>
+                          <th>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {uniqueVisitorsList.map((v, i) => {
+                          const id = v.ipAddress || v.visitorId || v._id || v.identifier || 'N/A';
+                          const visits = v.totalVisits || v.visits || v.count || 0;
+                          const first = v.firstVisit ? new Date(v.firstVisit).toLocaleString() : (v.firstVisit || '');
+                          const last = v.lastVisit ? new Date(v.lastVisit).toLocaleString() : (v.lastVisit || '');
+                          const details = v.userAgent || v.metadata || v.info || null;
+                          return (
+                            <tr key={i}>
+                              <td className="aad-table-td aad-ip-cell">{id}</td>
+                              <td className="aad-table-td">{visits}</td>
+                              <td className="aad-table-td">{first}</td>
+                              <td className="aad-table-td">{last}</td>
+                              <td className="aad-table-td">{details ? (typeof details === 'string' ? details : JSON.stringify(details)) : '-'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      );
-    };
+        )}
+      </div>
+    </div>
+  );
+};
 
 const StatCard = ({ title, value, icon, color, loading = false, onClick }) => {
-const colorMap = {
-blue: 'aad-stat-card-blue',
-green: 'aad-stat-card-green',
-purple: 'aad-stat-card-purple',
-orange: 'aad-stat-card-orange'
-};
+  const colorMap = {
+    blue: 'aad-stat-card-blue',
+    green: 'aad-stat-card-green',
+    purple: 'aad-stat-card-purple',
+    orange: 'aad-stat-card-orange'
+  };
 
-const iconColorMap = {
-blue: 'aad-stat-icon-blue',
-green: 'aad-stat-icon-green',
-purple: 'aad-stat-icon-purple',
-orange: 'aad-stat-icon-orange'
-};
+  const iconColorMap = {
+    blue: 'aad-stat-icon-blue',
+    green: 'aad-stat-icon-green',
+    purple: 'aad-stat-icon-purple',
+    orange: 'aad-stat-icon-orange'
+  };
 
-const iconColorClassMap = {
-blue: 'aad-icon-blue',
-green: 'aad-icon-green',
-purple: 'aad-icon-purple',
-orange: 'aad-icon-orange'
-};
+  const iconColorClassMap = {
+    blue: 'aad-icon-blue',
+    green: 'aad-icon-green',
+    purple: 'aad-icon-purple',
+    orange: 'aad-icon-orange'
+  };
 
   if (loading) {
-return (
-<div className="aad-skeleton-card">
-<div className="aad-skeleton-line aad-skeleton-line-small"></div>
-<div className="aad-skeleton-line aad-skeleton-line-medium"></div>
-</div>
-);
-}
+    return (
+      <div className="aad-skeleton-card">
+        <div className="aad-skeleton-line aad-skeleton-line-small"></div>
+        <div className="aad-skeleton-line aad-skeleton-line-medium"></div>
+      </div>
+    );
+  }
   const content = (
     <div className={`aad-stat-card ${colorMap[color]}`} style={onClick ? { cursor: 'pointer' } : {}}>
       <div className="aad-stat-card-content">
@@ -1028,21 +1026,21 @@ return (
 };
 
 const DashboardSkeleton = () => (
-<div className="aad-skeleton-container">
-<div className="aad-skeleton-grid">
-{[1, 2, 3, 4].map(i => (
-<div key={i} className="aad-skeleton-card">
-<div className="aad-skeleton-line aad-skeleton-line-small"></div>
-<div className="aad-skeleton-line aad-skeleton-line-medium"></div>
-</div>
-))}
-</div>
-<div className="aad-skeleton-chart-grid">
-<div className="aad-skeleton-chart"></div>
-<div className="aad-skeleton-chart"></div>
-</div>
-<div className="aad-skeleton-large-chart"></div>
-</div>
+  <div className="aad-skeleton-container">
+    <div className="aad-skeleton-grid">
+      {[1, 2, 3, 4].map(i => (
+        <div key={i} className="aad-skeleton-card">
+          <div className="aad-skeleton-line aad-skeleton-line-small"></div>
+          <div className="aad-skeleton-line aad-skeleton-line-medium"></div>
+        </div>
+      ))}
+    </div>
+    <div className="aad-skeleton-chart-grid">
+      <div className="aad-skeleton-chart"></div>
+      <div className="aad-skeleton-chart"></div>
+    </div>
+    <div className="aad-skeleton-large-chart"></div>
+  </div>
 );
 
 export default AdminAnalyticsDashboard;

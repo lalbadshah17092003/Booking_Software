@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE = "https://01-30225:1010/api";
+const API_BASE = "https://apodashboard:5050/api";
 
 /**
  * Validate Employee ID (must be AP followed by 4 digits)
@@ -341,7 +341,7 @@ export async function bulkUploadUsers(file) {
  */
 export function hasAdminPrivileges(userRoles) {
   if (!userRoles || !Array.isArray(userRoles)) return false;
-  return userRoles.some(role => 
+  return userRoles.some(role =>
     ["Admin", "IT & SAP Head", "IT Admin"].includes(
       typeof role === "object" ? role.value : role
     )
@@ -356,9 +356,9 @@ export function hasAdminPrivileges(userRoles) {
 export function canManageUsers(userRoles) {
   if (!userRoles || !Array.isArray(userRoles)) return false;
   const roles = userRoles.map(r => typeof r === "object" ? r.value : r);
-  return roles.some(role => 
-    role.includes("Admin") || 
-    role.includes("Head") || 
+  return roles.some(role =>
+    role.includes("Admin") ||
+    role.includes("Head") ||
     role.includes("HOD") ||
     role.includes("Manager")
   );
@@ -377,7 +377,7 @@ export function getUserStatusBadge(user) {
       icon: "bi-x-circle"
     };
   }
-  
+
   if (user.requiresPasswordReset) {
     return {
       text: "Reset Required",
@@ -385,7 +385,7 @@ export function getUserStatusBadge(user) {
       icon: "bi-key"
     };
   }
-  
+
   return {
     text: "Active",
     variant: "success",
@@ -417,7 +417,7 @@ export function formatAuditAction(action) {
     "Edited": "Edited",
     "Resubmitted": "Resubmitted"
   };
-  
+
   return actionMap[action] || action.replace(/_/g, " ");
 }
 
@@ -438,7 +438,7 @@ export function exportUsersToCSV(users, filename = "users.csv") {
     "Created At",
     "Last Updated"
   ];
-  
+
   const rows = users.map(user => [
     user.employeeId,
     `${user.firstName} ${user.lastName}`,
@@ -450,20 +450,20 @@ export function exportUsersToCSV(users, filename = "users.csv") {
     new Date(user.createdAt).toLocaleDateString(),
     new Date(user.updatedAt).toLocaleDateString()
   ]);
-  
+
   const csvContent = [
     headers.join(","),
     ...rows.map(row => row.map(cell => `"${cell}"`).join(","))
   ].join("\n");
-  
+
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
   const url = URL.createObjectURL(blob);
-  
+
   link.setAttribute("href", url);
   link.setAttribute("download", filename);
   link.style.visibility = "hidden";
-  
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -487,7 +487,7 @@ export function exportAuditLogsToCSV(logs, filename = "audit_logs.csv") {
     "Reason",
     "Status"
   ];
-  
+
   const rows = logs.map(log => [
     new Date(log.createdAt).toLocaleString(),
     formatAuditAction(log.action),
@@ -500,20 +500,20 @@ export function exportAuditLogsToCSV(logs, filename = "audit_logs.csv") {
     log.reason || "",
     log.status
   ]);
-  
+
   const csvContent = [
     headers.join(","),
     ...rows.map(row => row.map(cell => `"${cell}"`).join(","))
   ].join("\n");
-  
+
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
   const url = URL.createObjectURL(blob);
-  
+
   link.setAttribute("href", url);
   link.setAttribute("download", filename);
   link.style.visibility = "hidden";
-  
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

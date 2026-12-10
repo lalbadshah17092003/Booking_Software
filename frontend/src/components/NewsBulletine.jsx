@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import "./NewsBulletine.css";
 
-const API_URL = "https://01-30225:1010/api/news";
+const API_URL = "https://apodashboard:5050/api/news";
 
 export default function NewsBulletin() {
   const [title, setTitle] = useState("");
@@ -87,7 +87,7 @@ export default function NewsBulletin() {
   const handleFileDownload = (filePath, originalName) => {
     // Create a temporary link to download the file
     const link = document.createElement("a");
-    link.href = `https://01-30225:1010${filePath}`;
+    link.href = `https://apodashboard:5050${filePath}`;
     link.download = originalName;
     document.body.appendChild(link);
     link.click();
@@ -96,10 +96,10 @@ export default function NewsBulletin() {
 
   const handleFileView = (file) => {
     if (file.fileType === "image") {
-      setModalImage(`https://01-30225:1010${file.path}`);
+      setModalImage(`https://apodashboard:5050${file.path}`);
     } else if (file.fileType === "pdf") {
       // Open PDF in new tab
-      window.open(`https://01-30225:1010${file.path}`, "_blank");
+      window.open(`https://apodashboard:5050${file.path}`, "_blank");
     } else {
       // For Word/Excel files, trigger download
       handleFileDownload(file.path, file.originalName);
@@ -200,7 +200,7 @@ export default function NewsBulletin() {
                       {file.fileType === "image" ? (
                         <>
                           <img
-                            src={`https://01-30225:1010${file.path}`}
+                            src={`https://apodashboard:5050${file.path}`}
                             alt={`News ${idx + 1}`}
                             className="file-thumbnail"
                           />
@@ -231,7 +231,7 @@ export default function NewsBulletin() {
         ))}
       </ul>
 
- 
+
       {modalImage && (
         <div className="modal-overlay" onClick={() => setModalImage(null)}>
           <img src={modalImage} alt="Full view" className="modal-image" />

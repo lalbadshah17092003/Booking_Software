@@ -77,7 +77,7 @@ const MyMeeting = () => {
       }
 
       const response = await axios.get(
-        "https://01-30225:1010/api/booking/my-booking",
+        "https://apodashboard:5050/api/booking/my-booking",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -184,7 +184,7 @@ const MyMeeting = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.put(
-        `https://01-30225:1010/update-byuser/${currentMeeting._id}`,
+        `https://apodashboard:5050/update-byuser/${currentMeeting._id}`,
         {
           ...updatedData,
           room: selectedRoom,
@@ -218,7 +218,7 @@ const MyMeeting = () => {
       try {
         const token = sessionStorage.getItem("token");
         await axios.put(
-          `https://01-30225:1010/api/booking/${meetingId}`,
+          `https://apodashboard:5050/api/booking/${meetingId}`,
           { status: "cancelled" },
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -246,7 +246,7 @@ const MyMeeting = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.post(
-        "https://01-30225:1010/api/booking/close",
+        "https://apodashboard:5050/api/booking/close",
         { bookingId: meetingId },
         {
           headers: { Authorization: `Bearer ${token}` },
@@ -276,9 +276,9 @@ const MyMeeting = () => {
         : true;
       const matchesSearch = filter.search
         ? meeting.subject
-            ?.toLowerCase()
-            .includes(filter.search.toLowerCase()) ||
-          meeting.room.toLowerCase().includes(filter.search.toLowerCase())
+          ?.toLowerCase()
+          .includes(filter.search.toLowerCase()) ||
+        meeting.room.toLowerCase().includes(filter.search.toLowerCase())
         : true;
 
       return matchesStatus && matchesDate && matchesRoom && matchesSearch;
@@ -378,60 +378,60 @@ const MyMeeting = () => {
       {error && <div className="error-message">{error}</div>}
       <div className="filter-section">
 
-            <div className="filter-container">
-              <label>
-                <b>Date:</b>
-                <input
-                  type="date"
-                  name="date"
-                  value={filter.date}
-                  onChange={(e) =>
-                    setFilter({ ...filter, date: e.target.value })
-                  }
-                />
-              </label>
-              <label>
-                <b>Status:</b>
-                <select
-                  type="text"
-                  name="status"
-                  value={filter.status}
-                  onChange={(e) =>
-                    setFilter({ ...filter, status: e.target.value })
-                  }
-                >
-                  <option value="">Select Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="ongoing">Ongoing</option>
-                  <option value="declined">Declined</option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="closed">Closed</option>
-                  <option value="completed">Completed</option>
-                  
-                </select>
-              </label>
-              <label>
-                <b>Room:</b>
-                <select
-                  name="room"
-                  placeholder="Filter by Room"
-                  value={filter.room}
-                  onChange={(e) =>
-                    setFilter({ ...filter, room: e.target.value })
-                  }
-                >
-                  <option value="">Select Room</option>
-                  <option value="Admin Conference Room">
-                    Admin Conference Room
-                  </option>
-                  <option value="QA Conference Room">QA Conference Room</option>
-                  <option value="QA Training Room">QA Training Room</option>
-                  <option value="Meeting Room 1">Meeting Room 1</option>
-                  <option value="Meeting Room 2">Meeting Room 2</option>
-                </select>
-              </label>
-            </div>
+        <div className="filter-container">
+          <label>
+            <b>Date:</b>
+            <input
+              type="date"
+              name="date"
+              value={filter.date}
+              onChange={(e) =>
+                setFilter({ ...filter, date: e.target.value })
+              }
+            />
+          </label>
+          <label>
+            <b>Status:</b>
+            <select
+              type="text"
+              name="status"
+              value={filter.status}
+              onChange={(e) =>
+                setFilter({ ...filter, status: e.target.value })
+              }
+            >
+              <option value="">Select Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="ongoing">Ongoing</option>
+              <option value="declined">Declined</option>
+              <option value="cancelled">Cancelled</option>
+              <option value="closed">Closed</option>
+              <option value="completed">Completed</option>
+
+            </select>
+          </label>
+          <label>
+            <b>Room:</b>
+            <select
+              name="room"
+              placeholder="Filter by Room"
+              value={filter.room}
+              onChange={(e) =>
+                setFilter({ ...filter, room: e.target.value })
+              }
+            >
+              <option value="">Select Room</option>
+              <option value="Admin Conference Room">
+                Admin Conference Room
+              </option>
+              <option value="QA Conference Room">QA Conference Room</option>
+              <option value="QA Training Room">QA Training Room</option>
+              <option value="Meeting Room 1">Meeting Room 1</option>
+              <option value="Meeting Room 2">Meeting Room 2</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <div className="meetings-grid">

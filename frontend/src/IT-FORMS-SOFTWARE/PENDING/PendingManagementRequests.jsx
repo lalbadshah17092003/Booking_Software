@@ -61,7 +61,7 @@ const PendingManagementRequests = () => {
     try {
       setLoading(true);
       const res = await fetch(
-        "https://01-30225:1010/api/requests/pending/management",
+        "https://apodashboard:5050/api/requests/pending/management",
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -81,7 +81,7 @@ const PendingManagementRequests = () => {
   const loadAssetRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/asset-request/pending/management",
+        "https://apodashboard:5050/api/asset-request/pending/management",
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -101,7 +101,7 @@ const PendingManagementRequests = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return; // prevent duplicate fetch
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch audit logs");
@@ -117,7 +117,7 @@ const PendingManagementRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/management`,
+        `https://apodashboard:5050/api/requests/${id}/management`,
         {
           method: "PATCH",
           headers: {
@@ -156,7 +156,7 @@ const PendingManagementRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/management`,
+        `https://apodashboard:5050/api/asset-request/${id}/management`,
         {
           method: "PATCH",
           headers: {
@@ -196,7 +196,7 @@ const PendingManagementRequests = () => {
   const handleAssetResubmit = async (id) => {
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/resubmit`,
+        `https://apodashboard:5050/api/asset-request/${id}/resubmit`,
         {
           method: "PUT",
           headers: {
@@ -258,7 +258,7 @@ const PendingManagementRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -365,8 +365,7 @@ const PendingManagementRequests = () => {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // UI states
@@ -561,10 +560,10 @@ const PendingManagementRequests = () => {
                       setSelectedAuditRequest(req);
                       setNextApprovalStage(
                         req.nextApprovalStage ||
-                          req.nextStage ||
-                          req.currentStage ||
-                          req.stage ||
-                          "",
+                        req.nextStage ||
+                        req.currentStage ||
+                        req.stage ||
+                        "",
                       );
                       setShowAuditModal(true);
                       if (!auditLogs[req._id]) loadAuditLogs(req._id);
@@ -720,10 +719,10 @@ const PendingManagementRequests = () => {
                       setSelectedAuditRequest(req);
                       setNextApprovalStage(
                         req.nextApprovalStage ||
-                          req.nextStage ||
-                          req.currentStage ||
-                          req.stage ||
-                          "",
+                        req.nextStage ||
+                        req.currentStage ||
+                        req.stage ||
+                        "",
                       );
                       setShowAuditModal(true);
                       if (!auditLogs[req._id]) loadAuditLogs(req._id);
@@ -814,9 +813,8 @@ const PendingManagementRequests = () => {
             {/* ERROR MESSAGE INSIDE MODAL */}
             {modalError && (
               <p
-                className={`modal-error ${
-                  modalError.startsWith("✅") ? "success" : "error"
-                }`}
+                className={`modal-error ${modalError.startsWith("✅") ? "success" : "error"
+                  }`}
               >
                 {modalError}
               </p>
@@ -834,9 +832,8 @@ const PendingManagementRequests = () => {
 
             <div className="phr-modal-actions">
               <button
-                className={`phr-btn confirm-btn ${
-                  confirmAction.type === "approve" ? "approve" : "decline"
-                }`}
+                className={`phr-btn confirm-btn ${confirmAction.type === "approve" ? "approve" : "decline"
+                  }`}
                 onClick={handleConfirm}
               >
                 {confirmAction.type === "approve"
@@ -917,14 +914,14 @@ const PendingManagementRequests = () => {
                 Next approval stage is:{" "}
                 <span style={{ color: "#333" }}>
                   {(selectedAuditRequest?.status || "").toLowerCase() ===
-                  "approved"
+                    "approved"
                     ? "Request is approved"
                     : nextApprovalStage ||
-                      selectedAuditRequest?.nextStage?.name ||
-                      selectedAuditRequest?.nextApprovalStage ||
-                      selectedAuditRequest?.currentStage ||
-                      selectedAuditRequest?.stage ||
-                      "(not set)"}
+                    selectedAuditRequest?.nextStage?.name ||
+                    selectedAuditRequest?.nextApprovalStage ||
+                    selectedAuditRequest?.currentStage ||
+                    selectedAuditRequest?.stage ||
+                    "(not set)"}
                 </span>
               </p>
               {auditLogs[auditReqId] ? (
@@ -964,8 +961,8 @@ const PendingManagementRequests = () => {
 
                           {/* Human-readable changes */}
                           {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
+                            parsedRemarks.old &&
+                            parsedRemarks.new ? (
                             <div className="audit-changes">
                               {Object.keys(parsedRemarks.new).map(
                                 (rawField) => {
@@ -1121,7 +1118,7 @@ const PendingManagementRequests = () => {
               remark: editData.remark || "",
             };
             const res = await fetch(
-              `https://01-30225:1010/api/asset-request/${id}/modify`,
+              `https://apodashboard:5050/api/asset-request/${id}/modify`,
               {
                 method: "PATCH",
                 headers: {

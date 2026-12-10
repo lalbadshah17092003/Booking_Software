@@ -17,19 +17,19 @@ const Timeline = ({ requestId, requestType, token }) => {
     try {
       setLoading(true);
       setError("");
-      
+
       // Choose proper endpoint by request type (Annexure-3 support)
       const timelineEndpoint =
         requestType === "Annexure-3"
-          ? `https://01-30225:1010/api/annexure3/${requestId}/timeline`
-          : `https://01-30225:1010/api/requests/${requestId}/timeline`;
+          ? `https://apodashboard:5050/api/annexure3/${requestId}/timeline`
+          : `https://apodashboard:5050/api/requests/${requestId}/timeline`;
 
       const res = await fetch(timelineEndpoint, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      
+
       if (!res.ok) throw new Error("Failed to load timeline");
-      
+
       const data = await res.json();
       setTimelineData(data);
     } catch (err) {
@@ -57,7 +57,7 @@ const Timeline = ({ requestId, requestType, token }) => {
       'Hold': '⏸️',
       'Resumed': '▶️',
     };
-    
+
     if (status === 'pending') return '⏳';
     if (status === 'reverted') return '↩️';
     return iconMap[action] || '📝';
@@ -67,7 +67,7 @@ const Timeline = ({ requestId, requestType, token }) => {
   const getTimelineColor = (action, status) => {
     if (status === 'pending') return '#d69e2e';
     if (status === 'reverted') return '#dd6b20';
-    
+
     const colorMap = {
       'Submitted': '#667eea',
       'Approved': '#38a169',
@@ -118,13 +118,12 @@ const Timeline = ({ requestId, requestType, token }) => {
           <h4>Approval Workflow</h4>
           <div className="workflow-stages">
             {timelineData.workflow.map((stage, index) => (
-              <div 
-                key={stage.stage} 
-                className={`workflow-stage ${
-                  stage.isCompleted ? 'completed' : 
-                  stage.isCurrent ? 'current' : 
-                  stage.isPending ? 'pending' : 'upcoming'
-                }`}
+              <div
+                key={stage.stage}
+                className={`workflow-stage ${stage.isCompleted ? 'completed' :
+                    stage.isCurrent ? 'current' :
+                      stage.isPending ? 'pending' : 'upcoming'
+                  }`}
               >
                 <div className="stage-indicator">
                   <div className="stage-number">{index + 1}</div>
@@ -157,7 +156,7 @@ const Timeline = ({ requestId, requestType, token }) => {
               </div>
             </div>
           </div>
-          
+
           {timelineData.nextStage && (
             <div className="next-stage-info">
               <div className="next-stage-label">Next Stage:</div>

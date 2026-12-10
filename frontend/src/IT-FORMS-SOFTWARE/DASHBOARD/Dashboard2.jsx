@@ -117,7 +117,7 @@ function Dashboard2() {
 
     try {
       // Notify the backend to clear activeToken
-      await axios.post("https://01-30225:1010/api/logout2", { employeeId });
+      await axios.post("https://apodashboard:5050/api/logout2", { employeeId });
     } catch (err) {
       console.error("Error during backend logout:", err);
     } finally {
@@ -357,123 +357,123 @@ function Dashboard2() {
           roles.includes("IT Admin") ||
           roles.includes("Management") ||
           roles.some((r) => r.endsWith("Head"))) && (
-          <Accordion
-            expanded={expanded === "pending"}
-            onChange={handleAccordionChange("pending")}
-            className="db2-accordion"
-          >
-            <AccordionSummary
-              expandIcon={isSidebarOpen && <ExpandMoreIcon fontSize="small" />}
+            <Accordion
+              expanded={expanded === "pending"}
+              onChange={handleAccordionChange("pending")}
+              className="db2-accordion"
             >
-              <Typography className="db2-accordion-title">
-                {isSidebarOpen ? (
-                  "Pending Requests"
-                ) : (
-                  <Tooltip title="Pending Requests" placement="right">
-                    <PendingActionsIcon fontSize="small" />
-                  </Tooltip>
-                )}
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              {(roles.includes("Admin") ||
-                roles.includes("IT Admin") ||
-                roles.some(
-                  (r) =>
-                    r.endsWith("Head") &&
-                    r !== "HR & ADMIN Head" &&
-                    r !== "IT & SAP Head",
-                )) && (
-                <Tooltip
-                  title={!isSidebarOpen ? "Pending Department" : ""}
-                  placement="right"
-                  disableHoverListener={isSidebarOpen}
-                >
-                  <Button
-                    className={`db2-nav-btn ${selectedItem === "departmentrequests" ? "active" : ""}`}
-                    onClick={() => handleClick("departmentrequests")}
-                    startIcon={<PendingActionsIcon fontSize="small" />}
-                  >
-                    {isSidebarOpen ? "Pe-Dept" : ""}
-                  </Button>
-                </Tooltip>
-              )}
+              <AccordionSummary
+                expandIcon={isSidebarOpen && <ExpandMoreIcon fontSize="small" />}
+              >
+                <Typography className="db2-accordion-title">
+                  {isSidebarOpen ? (
+                    "Pending Requests"
+                  ) : (
+                    <Tooltip title="Pending Requests" placement="right">
+                      <PendingActionsIcon fontSize="small" />
+                    </Tooltip>
+                  )}
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                {(roles.includes("Admin") ||
+                  roles.includes("IT Admin") ||
+                  roles.some(
+                    (r) =>
+                      r.endsWith("Head") &&
+                      r !== "HR & ADMIN Head" &&
+                      r !== "IT & SAP Head",
+                  )) && (
+                    <Tooltip
+                      title={!isSidebarOpen ? "Pending Department" : ""}
+                      placement="right"
+                      disableHoverListener={isSidebarOpen}
+                    >
+                      <Button
+                        className={`db2-nav-btn ${selectedItem === "departmentrequests" ? "active" : ""}`}
+                        onClick={() => handleClick("departmentrequests")}
+                        startIcon={<PendingActionsIcon fontSize="small" />}
+                      >
+                        {isSidebarOpen ? "Pe-Dept" : ""}
+                      </Button>
+                    </Tooltip>
+                  )}
 
-              {(roles.includes("Admin") ||
-                roles.includes("IT Admin") ||
-                roles.includes("IT & SAP Head") ||
-                roles.some((r) => r.endsWith("Head"))) && (
-                <Tooltip
-                  title={!isSidebarOpen ? "Pe-IT Assets" : ""}
-                  placement="right"
-                  disableHoverListener={isSidebarOpen}
-                >
-                  <Button
-                    className={`db2-nav-btn ${selectedItem === "itassetapprovalrequest" ? "active" : ""}`}
-                    onClick={() => handleClick("itassetapprovalrequest")}
-                    startIcon={<PendingActionsIcon fontSize="small" />}
-                  >
-                    {isSidebarOpen ? "Pe-IT Assets" : ""}
-                  </Button>
-                </Tooltip>
-              )}
+                {(roles.includes("Admin") ||
+                  roles.includes("IT Admin") ||
+                  roles.includes("IT & SAP Head") ||
+                  roles.some((r) => r.endsWith("Head"))) && (
+                    <Tooltip
+                      title={!isSidebarOpen ? "Pe-IT Assets" : ""}
+                      placement="right"
+                      disableHoverListener={isSidebarOpen}
+                    >
+                      <Button
+                        className={`db2-nav-btn ${selectedItem === "itassetapprovalrequest" ? "active" : ""}`}
+                        onClick={() => handleClick("itassetapprovalrequest")}
+                        startIcon={<PendingActionsIcon fontSize="small" />}
+                      >
+                        {isSidebarOpen ? "Pe-IT Assets" : ""}
+                      </Button>
+                    </Tooltip>
+                  )}
 
-              {(roles.includes("HR & ADMIN Head") ||
-                roles.includes("Admin") ||
-                roles.includes("IT Admin")) && (
-                <Tooltip
-                  title={!isSidebarOpen ? "Pending HR" : ""}
-                  placement="right"
-                  disableHoverListener={isSidebarOpen}
-                >
-                  <Button
-                    className={`db2-nav-btn ${selectedItem === "pending_hr_requests" ? "active" : ""}`}
-                    onClick={() => handleClick("pending_hr_requests")}
-                    startIcon={<PendingActionsIcon fontSize="small" />}
-                  >
-                    {isSidebarOpen ? "Pe-HR" : ""}
-                  </Button>
-                </Tooltip>
-              )}
+                {(roles.includes("HR & ADMIN Head") ||
+                  roles.includes("Admin") ||
+                  roles.includes("IT Admin")) && (
+                    <Tooltip
+                      title={!isSidebarOpen ? "Pending HR" : ""}
+                      placement="right"
+                      disableHoverListener={isSidebarOpen}
+                    >
+                      <Button
+                        className={`db2-nav-btn ${selectedItem === "pending_hr_requests" ? "active" : ""}`}
+                        onClick={() => handleClick("pending_hr_requests")}
+                        startIcon={<PendingActionsIcon fontSize="small" />}
+                      >
+                        {isSidebarOpen ? "Pe-HR" : ""}
+                      </Button>
+                    </Tooltip>
+                  )}
 
-              {(roles.includes("IT & SAP Head") ||
-                roles.includes("Admin") ||
-                roles.includes("IT Admin")) && (
-                <Tooltip
-                  title={!isSidebarOpen ? "Pending IT" : ""}
-                  placement="right"
-                  disableHoverListener={isSidebarOpen}
-                >
-                  <Button
-                    className={`db2-nav-btn ${selectedItem === "pending_it_requests" ? "active" : ""}`}
-                    onClick={() => handleClick("pending_it_requests")}
-                    startIcon={<PendingActionsIcon fontSize="small" />}
-                  >
-                    {isSidebarOpen ? "Pe-IT" : ""}
-                  </Button>
-                </Tooltip>
-              )}
+                {(roles.includes("IT & SAP Head") ||
+                  roles.includes("Admin") ||
+                  roles.includes("IT Admin")) && (
+                    <Tooltip
+                      title={!isSidebarOpen ? "Pending IT" : ""}
+                      placement="right"
+                      disableHoverListener={isSidebarOpen}
+                    >
+                      <Button
+                        className={`db2-nav-btn ${selectedItem === "pending_it_requests" ? "active" : ""}`}
+                        onClick={() => handleClick("pending_it_requests")}
+                        startIcon={<PendingActionsIcon fontSize="small" />}
+                      >
+                        {isSidebarOpen ? "Pe-IT" : ""}
+                      </Button>
+                    </Tooltip>
+                  )}
 
-              {(roles.includes("Management") ||
-                roles.includes("Admin") ||
-                roles.includes("IT Admin")) && (
-                <Tooltip
-                  title={!isSidebarOpen ? "Pending Management" : ""}
-                  placement="right"
-                  disableHoverListener={isSidebarOpen}
-                >
-                  <Button
-                    className={`db2-nav-btn ${selectedItem === "pending_management_requests" ? "active" : ""}`}
-                    onClick={() => handleClick("pending_management_requests")}
-                    startIcon={<PendingActionsIcon fontSize="small" />}
-                  >
-                    {isSidebarOpen ? "Pe-Mgmt" : ""}
-                  </Button>
-                </Tooltip>
-              )}
-            </AccordionDetails>
-          </Accordion>
-        )}
+                {(roles.includes("Management") ||
+                  roles.includes("Admin") ||
+                  roles.includes("IT Admin")) && (
+                    <Tooltip
+                      title={!isSidebarOpen ? "Pending Management" : ""}
+                      placement="right"
+                      disableHoverListener={isSidebarOpen}
+                    >
+                      <Button
+                        className={`db2-nav-btn ${selectedItem === "pending_management_requests" ? "active" : ""}`}
+                        onClick={() => handleClick("pending_management_requests")}
+                        startIcon={<PendingActionsIcon fontSize="small" />}
+                      >
+                        {isSidebarOpen ? "Pe-Mgmt" : ""}
+                      </Button>
+                    </Tooltip>
+                  )}
+              </AccordionDetails>
+            </Accordion>
+          )}
 
         {/* Admin Section */}
         {(roles.includes("Admin") || roles.includes("IT Admin")) && (
@@ -598,9 +598,8 @@ function Dashboard2() {
 
       {/* Main Content */}
       <main
-        className={`db2-main ${
-          isSidebarOpen ? "sidebar-open" : "sidebar-closed"
-        }`}
+        className={`db2-main ${isSidebarOpen ? "sidebar-open" : "sidebar-closed"
+          }`}
       >
         {renderContent()}
       </main>

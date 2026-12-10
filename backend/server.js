@@ -133,7 +133,7 @@ const legacyNewsUpload = multer({ storage: legacyNewsStorage });
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     let uploadPath = path.join(__dirname, 'uploads');
-    
+
     // Determine upload directory based on route
     if (req.path.includes('announcements')) {
       uploadPath = path.join(uploadPath, 'announcements');
@@ -146,12 +146,12 @@ const storage = multer.diskStorage({
     } else {
       uploadPath = path.join(uploadPath, 'general');
     }
-    
+
     // Create directory if not exists
     if (!fs.existsSync(uploadPath)) {
       fs.mkdirSync(uploadPath, { recursive: true });
     }
-    
+
     cb(null, uploadPath);
   },
   filename: function (req, file, cb) {
@@ -227,7 +227,7 @@ const authenticateToken = (req, res, next) => {
 
   const token = authHeader.slice(7); // Remove "Bearer "
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
+  jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
     if (err) {
       console.error("JWT verification failed:", err.message);
       return res.status(403).json({ message: "Invalid or expired token" });
@@ -247,8 +247,20 @@ const authenticateToken = (req, res, next) => {
       decoded.roles = decoded.roles ?? tokenRoles; // optional alias
     }
 
-    req.user = decoded;
-    next();
+    try {
+      const staffUser = await Staff.findOne({
+        employeeId: decoded.employeeId,
+      }).select("isActive");
+      if (staffUser && staffUser.isActive !== true) {
+        return res.status(403).json({ message: "Account is deactivated" });
+      }
+
+      req.user = decoded;
+      next();
+    } catch (lookupError) {
+      console.error("Failed to verify staff account status:", lookupError);
+      return res.status(500).json({ message: "Failed to verify account status" });
+    }
   });
 };
 
@@ -2790,6 +2802,11 @@ const staffSchema = new mongoose.Schema({
 
 const Staff = mongoose.model("Staff", staffSchema);
 
+async function isActiveStaff(employeeId) {
+  if (!employeeId) return false;
+  return Boolean(await Staff.exists({ employeeId, isActive: true }));
+}
+
 // ================== USER MANAGEMENT AUDIT SCHEMA ==================
 const userManagementAuditSchema = new mongoose.Schema(
   {
@@ -4114,7 +4131,7 @@ app.get("/api/staff", authenticateToken, async (req, res) => {
 app.get("/api/staff/active", authenticateToken, async (req, res) => {
   try {
     const users = await Staff.find({ isActive: true })
-      .select("employeeId firstName lastName designation departments userRoles")
+      .select("employeeId firstName secondName lastName email designation departments userRoles")
       .sort({ firstName: 1 });
     res.json(users);
   } catch (err) {
@@ -4252,7 +4269,7 @@ app.put("/api/staff/:employeeId/update-password", async (req, res) => {
 
 
 app.get("/api/staff/universal", async (req, res) => {
-  const users = await Staff.find().select("-password -activeToken");
+  const users = await Staff.find({ isActive: true }).select("-password -activeToken");
   res.json(users);
 });
 
@@ -4278,6 +4295,7 @@ app.get("/api/hods/:department", async (req, res) => {
     const hodList = await Staff.find({
       departments: { $in: [department] }, // FIX #1
       userRoles: { $exists: true },
+      isActive: true,
     })
       .lean()
       .select("firstName lastName email userRoles departments designation");
@@ -4892,13 +4910,14 @@ async function getHodByDepartment(department) {
   const role = roleMap[department] || `${department} Head`;
 
   // ✅ Try to find a Head by matching in the userRoles array
-  let head = await Staff.findOne({ userRoles: role });
+  let head = await Staff.findOne({ userRoles: role, isActive: true });
   if (head) return head;
 
   // ✅ Fallback: find someone who belongs to the same department and has any role ending with "Head"
   head = await Staff.findOne({
     departments: department,
     userRoles: { $regex: /Head$/i },
+    isActive: true,
   });
 
   return head || null;
@@ -5148,6 +5167,19 @@ app.post("/api/form-request", authenticateToken, async (req, res) => {
     let finalHodEmail = hodEmail;
 
     if (!isGm) {
+      if (finalHodId) {
+        const selectedHead = await Staff.findOne({
+          employeeId: finalHodId,
+          isActive: true,
+        });
+        if (!selectedHead) {
+          return res.status(400).json({
+            error: "The selected department head is no longer active. Please select an active head.",
+          });
+        }
+        finalHodEmail = selectedHead.email || finalHodEmail;
+      }
+
       if (!finalHodId || !finalHodEmail) {
         const resolved = await getHodByDepartment(department); // ✅ Works with Staff.departments array
         if (resolved) {
@@ -5214,6 +5246,7 @@ app.post("/api/form-request", authenticateToken, async (req, res) => {
       try {
         const hrApprovers = await Staff.find({
           userRoles: { $in: [currentStage] },
+          isActive: true,
         });
         await Promise.all(
           hrApprovers.map((approver) =>
@@ -5321,6 +5354,19 @@ app.post("/api/user/form-request", async (req, res) => {
     let finalHodEmail = hodEmail;
 
     if (!isGm) {
+      if (finalHodId) {
+        const selectedHead = await Staff.findOne({
+          employeeId: finalHodId,
+          isActive: true,
+        });
+        if (!selectedHead) {
+          return res.status(400).json({
+            error: "The selected department head is no longer active. Please select an active head.",
+          });
+        }
+        finalHodEmail = selectedHead.email || finalHodEmail;
+      }
+
       if (!finalHodId || !finalHodEmail) {
         const resolved = await getHodByDepartment(department); // ✅ Works with Staff.departments array
         if (resolved) {
@@ -5339,12 +5385,12 @@ app.post("/api/user/form-request", async (req, res) => {
     // Otherwise normal flow (or folder-only: Dept Head → IT Head)
     const sanitizedFolders = Array.isArray(folders)
       ? folders.filter(
-          (f) =>
-            f &&
-            typeof f.name === "string" &&
-            f.name.trim() &&
-            (f.read === true || f.write === true)
-        )
+        (f) =>
+          f &&
+          typeof f.name === "string" &&
+          f.name.trim() &&
+          (f.read === true || f.write === true)
+      )
       : [];
     const flow = approvalFlowForDepartment(department, {
       folderOnly: isFolderOnlyAnnexure1({
@@ -5396,6 +5442,7 @@ app.post("/api/user/form-request", async (req, res) => {
       try {
         const hrApprovers = await Staff.find({
           userRoles: { $in: [currentStage] },
+          isActive: true,
         });
         await Promise.all(
           hrApprovers.map((approver) =>
@@ -5732,7 +5779,10 @@ async function handleApproval(req, res, roleLabel) {
     if (action === "approve") {
       if (request.status === "approved") {
         // Final approval → notify IT Admins
-        const itAdmins = await Staff.find({ userRoles: { $in: ["IT Admin"] } });
+        const itAdmins = await Staff.find({
+          userRoles: { $in: ["IT Admin"] },
+          isActive: true,
+        });
         const itAdminEmails = itAdmins.map((a) => a.email).filter(Boolean);
 
         await Promise.all(
@@ -5769,6 +5819,7 @@ async function handleApproval(req, res, roleLabel) {
         // Notify next stage approvers
         const nextApprovers = await Staff.find({
           userRoles: { $in: [nextStage] },
+          isActive: true,
         });
         await Promise.all(
           nextApprovers.map((approver) =>
@@ -5818,6 +5869,7 @@ app.get("/api/next-approver/:stage", async (req, res) => {
 
     const approver = await Staff.findOne({
       userRoles: { $in: [role] },
+      isActive: true,
     }).select("firstName lastName employeeId email");
 
     if (!approver) return res.status(404).json({ error: "Approver not found" });
@@ -6332,7 +6384,11 @@ async function handleResubmitReverted(req, res, Model, isAsset) {
     let finalHodId = request.hodEmployeeId;
     let finalHodEmail = request.hodEmail;
     if (!isGm) {
-      if (!finalHodId || !finalHodEmail) {
+      if (
+        !finalHodId ||
+        !finalHodEmail ||
+        !(await isActiveStaff(finalHodId))
+      ) {
         const resolved = await getHodByDepartment(request.department);
         if (resolved) {
           finalHodId = resolved.employeeId;
@@ -6400,6 +6456,7 @@ async function handleResubmitReverted(req, res, Model, isAsset) {
       try {
         const hrApprovers = await Staff.find({
           userRoles: { $in: [currentStage] },
+          isActive: true,
         });
         await Promise.all(
           hrApprovers.map((approver) =>
@@ -6565,7 +6622,7 @@ app.get("/api/requests/pending/it", authenticateToken, async (req, res) => {
     if (!isAuthorized) return res.status(403).json({ error: "Not authorized" });
 
     const requests = await Request.find({
-      status: { $in: ["pending", "resubmitted","reverted"] }, // include resubmitted
+      status: { $in: ["pending", "resubmitted", "reverted"] }, // include resubmitted
       currentStage: "IT & SAP Head",
     }).sort({ submittedAt: -1 });
 
@@ -7069,7 +7126,7 @@ const sendHodNotificationEmail = async (hodEmail, requestDetails) => {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -7360,7 +7417,7 @@ async function sendRequestApprovalEmail({ name, email, role }, request) {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -7430,7 +7487,10 @@ async function sendCompletionEmail(request) {
   });
 
   // ✅ Fetch all IT Admins from database
-  const itAdmins = await Staff.find({ userRoles: "IT Admin" }).select("email");
+  const itAdmins = await Staff.find({
+    userRoles: "IT Admin",
+    isActive: true,
+  }).select("email");
   console.log(`📧 Found ${itAdmins.length} IT Admins for sendCompletionEmail`);
 
   itAdmins.forEach((admin) => {
@@ -7439,7 +7499,10 @@ async function sendCompletionEmail(request) {
   });
 
   // ✅ Fetch all IT & SAP Head from database
-  const itSapHeads = await Staff.find({ userRoles: "IT & SAP Head" }).select("email");
+  const itSapHeads = await Staff.find({
+    userRoles: "IT & SAP Head",
+    isActive: true,
+  }).select("email");
   console.log(`📧 Found ${itSapHeads.length} IT & SAP Heads for sendCompletionEmail`);
 
   itSapHeads.forEach((head) => {
@@ -7620,7 +7683,7 @@ async function sendCompletionEmail(request) {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -7777,7 +7840,7 @@ async function sendDeclineRequestEmail(request, approverName, role, remarks) {
                     </p>
                   </td>
                   <td style="width:50%; text-align:right; vertical-align: top;">
-                    <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
+                    <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
                     <p style="margin:4px 0; font-weight:bold; color:#0073aa;">Apothecon Pharmaceuticals Pvt. Ltd.</p>
                     <p style="margin:0; color:#555;">Padra-Jambusar Highway,<br>Village Dabhasa, Tal. Padra<br>Vadodara, Gujarat 391440</p>
                   </td>
@@ -8141,7 +8204,7 @@ async function sendHoldNotificationEmail(
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -8353,7 +8416,12 @@ app.patch(
       let finalHodId = request.hodEmployeeId;
       let finalHodEmail = request.hodEmail;
 
-      if (!isGm && (!finalHodId || !finalHodEmail)) {
+      if (
+        !isGm &&
+        (!finalHodId ||
+          !finalHodEmail ||
+          !(await isActiveStaff(finalHodId)))
+      ) {
         const hod = await getHodByDepartment(request.department);
         if (hod) {
           finalHodId = hod.employeeId;
@@ -8388,6 +8456,7 @@ app.patch(
         try {
           const hrApprovers = await Staff.find({
             userRoles: { $in: [deptHeadRole] },
+            isActive: true,
           });
           await Promise.all(
             hrApprovers.map((approver) =>
@@ -8406,7 +8475,10 @@ app.patch(
           console.error("HR Head mail error after resubmit:", err);
         }
       } else {
-        const deptHead = await Staff.findOne({ userRoles: deptHeadRole });
+        const deptHead = await Staff.findOne({
+          userRoles: deptHeadRole,
+          isActive: true,
+        });
         if (deptHead?.email) {
           await sendHodNotificationEmail(deptHead.email, request);
         }
@@ -8684,6 +8756,12 @@ app.post("/api/asset-request", authenticateToken, async (req, res) => {
     let finalHodId = hodEmployeeId;
     let finalHodEmail = hodEmail;
     if (!isGm) {
+      if (finalHodId && !(await isActiveStaff(finalHodId))) {
+        return res.status(400).json({
+          error: "The selected department head is no longer active. Please select an active head.",
+        });
+      }
+
       if (!finalHodId || !finalHodEmail) {
         const resolved = await getHodByDepartment(department); // helper in your server.js
         if (resolved) {
@@ -8746,6 +8824,7 @@ app.post("/api/asset-request", authenticateToken, async (req, res) => {
       try {
         const hrApprovers = await Staff.find({
           userRoles: { $in: [currentStage] },
+          isActive: true,
         });
         await Promise.all(
           hrApprovers.map((a) =>
@@ -8843,6 +8922,12 @@ app.post("/api/user/asset-request", async (req, res) => {
     let finalHodId = hodEmployeeId;
     let finalHodEmail = hodEmail;
     if (!isGm) {
+      if (finalHodId && !(await isActiveStaff(finalHodId))) {
+        return res.status(400).json({
+          error: "The selected department head is no longer active. Please select an active head.",
+        });
+      }
+
       if (!finalHodId || !finalHodEmail) {
         const resolved = await getHodByDepartment(department); // helper in your server.js
         if (resolved) {
@@ -8904,6 +8989,7 @@ app.post("/api/user/asset-request", async (req, res) => {
       try {
         const hrApprovers = await Staff.find({
           userRoles: { $in: [currentStage] },
+          isActive: true,
         });
         await Promise.all(
           hrApprovers.map((a) =>
@@ -9057,7 +9143,10 @@ async function handleAssetApproval(req, res, roleLabel) {
       try {
         if (request.status === "approved") {
           // Final approval → notify IT Admins
-          const itAdmins = await Staff.find({ userRoles: "IT Admin" });
+          const itAdmins = await Staff.find({
+            userRoles: "IT Admin",
+            isActive: true,
+          });
           const itAdminEmails = itAdmins.map((a) => a.email).filter(Boolean);
 
           for (const email of itAdminEmails) {
@@ -9095,6 +9184,7 @@ async function handleAssetApproval(req, res, roleLabel) {
           // Notify next stage approvers
           const nextApprovers = await Staff.find({
             userRoles: { $in: [nextStage] },
+            isActive: true,
           });
           await Promise.all(
             nextApprovers.map((a) =>
@@ -9269,7 +9359,7 @@ app.get(
         return res.status(403).json({ error: "Not authorized" });
 
       const filter = {
-        status: { $in: ["pending", "resubmitted","reverted"] },
+        status: { $in: ["pending", "resubmitted", "reverted"] },
         currentStage: "IT & SAP Head",
       };
       const requests = await AssetRequest.find(filter).sort({
@@ -9965,7 +10055,7 @@ const sendAssetHodNotificationEmail = async (hodEmail, requestDetails) => {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -10256,7 +10346,7 @@ async function sendAssetsApprovalEmail({ name, email, role }, request) {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -10396,7 +10486,7 @@ async function sendAssestsDeclineEmail(request, approverName, role, remarks) {
               </p>
             </td>
             <td style="width:50%; text-align:right; vertical-align: top;">
-             <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
+             <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
               <p style="margin:4px 0; font-weight:bold; color:#0073aa; font-size:1.2rem;">Apothecon Pharmaceuticals Pvt. Ltd.</p>
               <p style="margin:0; color:#555;">Padra-Jambusar Highway,<br>Village Dabhasa, Tal. Padra<br>Vadodara, Gujarat 391440</p>
             </td>
@@ -10441,7 +10531,10 @@ async function sendAssetCompletionEmail(request) {
   });
 
   // ✅ Fetch all IT Admins from database
-  const itAdmins = await Staff.find({ userRoles: "IT Admin" }).select("email");
+  const itAdmins = await Staff.find({
+    userRoles: "IT Admin",
+    isActive: true,
+  }).select("email");
   console.log(`📧 Found ${itAdmins.length} IT Admins for sendAssetCompletionEmail`);
 
   itAdmins.forEach((admin) => {
@@ -10450,7 +10543,10 @@ async function sendAssetCompletionEmail(request) {
   });
 
   // ✅ Fetch all IT & SAP Head from database
-  const itSapHeads = await Staff.find({ userRoles: "IT & SAP Head" }).select("email");
+  const itSapHeads = await Staff.find({
+    userRoles: "IT & SAP Head",
+    isActive: true,
+  }).select("email");
   console.log(`📧 Found ${itSapHeads.length} IT & SAP Heads for sendAssetCompletionEmail`);
 
   itSapHeads.forEach((head) => {
@@ -10693,7 +10789,7 @@ async function sendAssetCompletionEmail(request) {
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -11062,7 +11158,7 @@ async function sendAssetHoldNotificationEmail(
                         </td>
                         <td valign="top" style="text-align:right;">
                             <div style="margin-bottom:20px;">
-                                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
+                                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:50px; border-radius:10px; margin-bottom:12px;" />
                                 <h4 style="margin:0 0 8px; color:#fff; font-size:1.2rem; font-weight:600;">Apothecon Pharmaceuticals</h4>
                                 <p style="margin:0; color:#a0aec0; font-size:0.9rem; line-height:1.4;">Padra-Jambusar Highway, Village Dabhasa,<br>Tal. Padra, Vadodara, Gujarat 391440</p>
                             </div>
@@ -11203,8 +11299,8 @@ app.put(
             !["HR & ADMIN Head", "IT & SAP Head"].includes(nextStage);
           const nextApprovers = await Staff.find(
             isDeptHeadStage
-              ? { userRoles: nextStage, departments: reqDoc.department }
-              : { userRoles: { $in: [nextStage] } }
+              ? { userRoles: nextStage, departments: reqDoc.department, isActive: true }
+              : { userRoles: { $in: [nextStage] }, isActive: true }
           );
 
           await Promise.all(
@@ -11370,6 +11466,7 @@ app.patch(
         try {
           const hrApprovers = await Staff.find({
             userRoles: { $in: [firstRole] },
+            isActive: true,
           });
           await Promise.all(
             hrApprovers.map((a) =>
@@ -11388,7 +11485,10 @@ app.patch(
           console.error("HR Head asset mail error after resubmit:", err);
         }
       } else {
-        const deptHead = await Staff.findOne({ userRoles: firstRole });
+        const deptHead = await Staff.findOne({
+          userRoles: firstRole,
+          isActive: true,
+        });
         if (deptHead?.email) {
           await sendAssetHodNotificationEmail(deptHead.email, request);
         }
@@ -12187,7 +12287,7 @@ async function sendResumeNotificationEmail(request, approverName, role) {
                 </p>
               </td>
               <td style="width:50%; text-align:right; vertical-align: top;">
-                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
+                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
                 <p style="margin:4px 0; font-weight:bold; color:#0073aa; font-size:1.2rem;">Apothecon Pharmaceuticals Pvt. Ltd.</p>
                 <p style="margin:0; color:#555;">Padra-Jambusar Highway,<br>Village Dabhasa, Tal. Padra<br>Vadodara, Gujarat 391440</p>
               </td>
@@ -12295,7 +12395,7 @@ async function sendAssetResumeNotificationEmail(request, approverName, role) {
                 </p>
               </td>
               <td style="width:50%; text-align:right; vertical-align: top;">
-                <img src="https://192.168.0.150:1010/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
+                <img src="https://192.168.0.150:5050/backend/logo/newwlogo.jpg" alt="Apothecon Logo" style="height:60px;">
                 <p style="margin:0; font-weight:bold; color:#0073aa; font-size:1.2rem;">Apothecon Pharmaceuticals Pvt. Ltd.</p>
                 <p style="margin:0; color:#555;">Padra-Jambusar Highway,<br>Village Dabhasa, Tal. Padra<br>Vadodara, Gujarat 391440</p>
               </td>
@@ -13902,6 +14002,7 @@ app.get(
         // Find next approver
         const nextApprovers = await Staff.find({
           userRoles: { $in: [nextStage] },
+          isActive: true,
         })
           .select("firstName lastName employeeId email departments")
           .lean();
@@ -14469,7 +14570,7 @@ const morgan = require("morgan");
 
 
 app.use(cors({
-  origin: "https://01-30225:1010", // EXACT frontend origin
+  origin: "https://apodashboard:5050", // EXACT frontend origin
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
@@ -18645,11 +18746,11 @@ app.get('/api/news/:id', (req, res) => {
   try {
     const news = readDB('news.json');
     const item = news.find(n => n._id === req.params.id);
-    
+
     if (!item) {
       return res.status(404).json({ error: 'News not found' });
     }
-    
+
     res.json(item);
   } catch (error) {
     console.error('Error fetching news:', error);
@@ -18660,15 +18761,15 @@ app.get('/api/news/:id', (req, res) => {
 app.post('/api/news', upload.array('files', 10), (req, res) => {
   try {
     const news = readDB('news.json');
-    
+
     const files = req.files ? req.files.map(file => ({
       originalName: file.originalname,
       path: `/uploads/news/${file.filename}`,
-      fileType: file.mimetype.startsWith('image/') ? 'image' : 
-                file.mimetype === 'application/pdf' ? 'pdf' : 'document',
+      fileType: file.mimetype.startsWith('image/') ? 'image' :
+        file.mimetype === 'application/pdf' ? 'pdf' : 'document',
       size: file.size
     })) : [];
-    
+
     const newNews = {
       _id: generateId(),
       title: req.body.title,
@@ -18680,10 +18781,10 @@ app.post('/api/news', upload.array('files', 10), (req, res) => {
       updatedAt: new Date().toISOString(),
       author: req.body.author || 'Admin'
     };
-    
+
     news.push(newNews);
     writeDB('news.json', news);
-    
+
     res.status(201).json(newNews);
   } catch (error) {
     console.error('Error creating news:', error);
@@ -18695,19 +18796,19 @@ app.put('/api/news/:id', upload.array('files', 10), (req, res) => {
   try {
     const news = readDB('news.json');
     const index = news.findIndex(n => n._id === req.params.id);
-    
+
     if (index === -1) {
       return res.status(404).json({ error: 'News not found' });
     }
-    
+
     const newFiles = req.files ? req.files.map(file => ({
       originalName: file.originalname,
       path: `/uploads/news/${file.filename}`,
-      fileType: file.mimetype.startsWith('image/') ? 'image' : 
-                file.mimetype === 'application/pdf' ? 'pdf' : 'document',
+      fileType: file.mimetype.startsWith('image/') ? 'image' :
+        file.mimetype === 'application/pdf' ? 'pdf' : 'document',
       size: file.size
     })) : [];
-    
+
     const updatedNews = {
       ...news[index],
       title: req.body.title || news[index].title,
@@ -18716,10 +18817,10 @@ app.put('/api/news/:id', upload.array('files', 10), (req, res) => {
       updatedAt: new Date().toISOString(),
       files: [...news[index].files, ...newFiles]
     };
-    
+
     news[index] = updatedNews;
     writeDB('news.json', news);
-    
+
     res.json(updatedNews);
   } catch (error) {
     console.error('Error updating news:', error);
@@ -18731,11 +18832,11 @@ app.delete('/api/news/:id', (req, res) => {
   try {
     let news = readDB('news.json');
     const item = news.find(n => n._id === req.params.id);
-    
+
     if (!item) {
       return res.status(404).json({ error: 'News not found' });
     }
-    
+
     // Delete associated files
     if (item.files) {
       item.files.forEach(file => {
@@ -18745,10 +18846,10 @@ app.delete('/api/news/:id', (req, res) => {
         }
       });
     }
-    
+
     news = news.filter(n => n._id !== req.params.id);
     writeDB('news.json', news);
-    
+
     res.json({ message: 'News deleted successfully' });
   } catch (error) {
     console.error('Error deleting news:', error);
@@ -18772,7 +18873,7 @@ app.get('/api/birthdays', (req, res) => {
 app.post('/api/birthdays', (req, res) => {
   try {
     const birthdays = readDB('birthdays.json');
-    
+
     const newBirthday = {
       _id: generateId(),
       name: req.body.name,
@@ -18781,10 +18882,10 @@ app.post('/api/birthdays', (req, res) => {
       birthday: req.body.birthday,
       createdAt: new Date().toISOString()
     };
-    
+
     birthdays.push(newBirthday);
     writeDB('birthdays.json', birthdays);
-    
+
     res.status(201).json(newBirthday);
   } catch (error) {
     console.error('Error creating birthday:', error);
@@ -18825,11 +18926,11 @@ app.get('/api/announcements/:id', (req, res) => {
   try {
     const announcements = readDB('announcements.json');
     const announcement = announcements.find(a => a._id === req.params.id);
-    
+
     if (!announcement) {
       return res.status(404).json({ error: 'Announcement not found' });
     }
-    
+
     res.json(announcement);
   } catch (error) {
     console.error('Error fetching announcement:', error);
@@ -18840,7 +18941,7 @@ app.get('/api/announcements/:id', (req, res) => {
 app.post('/api/announcements', upload.single('image'), (req, res) => {
   try {
     const announcements = readDB('announcements.json');
-    
+
     const newAnnouncement = {
       _id: generateId(),
       title: req.body.title,
@@ -18853,10 +18954,10 @@ app.post('/api/announcements', upload.single('image'), (req, res) => {
       expiresAt: req.body.expiresAt || null,
       createdBy: req.body.createdBy || 'Admin'
     };
-    
+
     announcements.push(newAnnouncement);
     writeDB('announcements.json', announcements);
-    
+
     res.status(201).json(newAnnouncement);
   } catch (error) {
     console.error('Error creating announcement:', error);
@@ -18868,11 +18969,11 @@ app.put('/api/announcements/:id', upload.single('image'), (req, res) => {
   try {
     const announcements = readDB('announcements.json');
     const index = announcements.findIndex(a => a._id === req.params.id);
-    
+
     if (index === -1) {
       return res.status(404).json({ error: 'Announcement not found' });
     }
-    
+
     const updatedAnnouncement = {
       ...announcements[index],
       title: req.body.title || announcements[index].title,
@@ -18882,7 +18983,7 @@ app.put('/api/announcements/:id', upload.single('image'), (req, res) => {
       expiresAt: req.body.expiresAt || announcements[index].expiresAt,
       updatedAt: new Date().toISOString()
     };
-    
+
     // Handle image update
     if (req.file) {
       // Delete old image if exists
@@ -18894,10 +18995,10 @@ app.put('/api/announcements/:id', upload.single('image'), (req, res) => {
       }
       updatedAnnouncement.image = `/uploads/announcements/${req.file.filename}`;
     }
-    
+
     announcements[index] = updatedAnnouncement;
     writeDB('announcements.json', announcements);
-    
+
     res.json(updatedAnnouncement);
   } catch (error) {
     console.error('Error updating announcement:', error);
@@ -18909,11 +19010,11 @@ app.delete('/api/announcements/:id', (req, res) => {
   try {
     let announcements = readDB('announcements.json');
     const announcement = announcements.find(a => a._id === req.params.id);
-    
+
     if (!announcement) {
       return res.status(404).json({ error: 'Announcement not found' });
     }
-    
+
     // Delete associated image
     if (announcement.image) {
       const imagePath = path.join(__dirname, announcement.image);
@@ -18921,10 +19022,10 @@ app.delete('/api/announcements/:id', (req, res) => {
         fs.unlinkSync(imagePath);
       }
     }
-    
+
     announcements = announcements.filter(a => a._id !== req.params.id);
     writeDB('announcements.json', announcements);
-    
+
     res.json({ message: 'Announcement deleted successfully' });
   } catch (error) {
     console.error('Error deleting announcement:', error);
@@ -18964,11 +19065,11 @@ app.get('/api/new-joiners/:id', (req, res) => {
   try {
     const joiners = readDB('newJoiners.json');
     const joiner = joiners.find(j => j._id === req.params.id);
-    
+
     if (!joiner) {
       return res.status(404).json({ error: 'Joiner not found' });
     }
-    
+
     res.json(joiner);
   } catch (error) {
     console.error('Error fetching joiner:', error);
@@ -18979,7 +19080,7 @@ app.get('/api/new-joiners/:id', (req, res) => {
 app.post('/api/new-joiners', upload.single('photo'), (req, res) => {
   try {
     const joiners = readDB('newJoiners.json');
-    
+
     const newJoiner = {
       _id: generateId(),
       name: req.body.name,
@@ -18995,10 +19096,10 @@ app.post('/api/new-joiners', upload.single('photo'), (req, res) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    
+
     joiners.push(newJoiner);
     writeDB('newJoiners.json', joiners);
-    
+
     res.status(201).json(newJoiner);
   } catch (error) {
     console.error('Error creating joiner:', error);
@@ -19010,11 +19111,11 @@ app.put('/api/new-joiners/:id', upload.single('photo'), (req, res) => {
   try {
     const joiners = readDB('newJoiners.json');
     const index = joiners.findIndex(j => j._id === req.params.id);
-    
+
     if (index === -1) {
       return res.status(404).json({ error: 'Joiner not found' });
     }
-    
+
     const updatedJoiner = {
       ...joiners[index],
       name: req.body.name || joiners[index].name,
@@ -19028,7 +19129,7 @@ app.put('/api/new-joiners/:id', upload.single('photo'), (req, res) => {
       status: req.body.status || joiners[index].status,
       updatedAt: new Date().toISOString()
     };
-    
+
     // Handle photo update
     if (req.file) {
       // Delete old photo if exists
@@ -19040,10 +19141,10 @@ app.put('/api/new-joiners/:id', upload.single('photo'), (req, res) => {
       }
       updatedJoiner.photo = `/uploads/joiners/${req.file.filename}`;
     }
-    
+
     joiners[index] = updatedJoiner;
     writeDB('newJoiners.json', joiners);
-    
+
     res.json(updatedJoiner);
   } catch (error) {
     console.error('Error updating joiner:', error);
@@ -19055,11 +19156,11 @@ app.delete('/api/new-joiners/:id', (req, res) => {
   try {
     let joiners = readDB('newJoiners.json');
     const joiner = joiners.find(j => j._id === req.params.id);
-    
+
     if (!joiner) {
       return res.status(404).json({ error: 'Joiner not found' });
     }
-    
+
     // Delete associated photo
     if (joiner.photo) {
       const photoPath = path.join(__dirname, joiner.photo);
@@ -19067,10 +19168,10 @@ app.delete('/api/new-joiners/:id', (req, res) => {
         fs.unlinkSync(photoPath);
       }
     }
-    
+
     joiners = joiners.filter(j => j._id !== req.params.id);
     writeDB('newJoiners.json', joiners);
-    
+
     res.json({ message: 'Joiner deleted successfully' });
   } catch (error) {
     console.error('Error deleting joiner:', error);
@@ -19085,12 +19186,12 @@ app.get('/api/events', (req, res) => {
   try {
     const events = readDB('events.json');
     const now = new Date();
-    
+
     // Return upcoming and ongoing events, sorted by date
     const upcoming = events
-      .filter(e => new Date(e.date) >= now.setHours(0,0,0,0) || e.status === 'ongoing')
+      .filter(e => new Date(e.date) >= now.setHours(0, 0, 0, 0) || e.status === 'ongoing')
       .sort((a, b) => new Date(a.date) - new Date(b.date));
-    
+
     res.json(upcoming);
   } catch (error) {
     console.error('Error fetching events:', error);
@@ -19113,11 +19214,11 @@ app.get('/api/events/:id', (req, res) => {
   try {
     const events = readDB('events.json');
     const event = events.find(e => e._id === req.params.id);
-    
+
     if (!event) {
       return res.status(404).json({ error: 'Event not found' });
     }
-    
+
     res.json(event);
   } catch (error) {
     console.error('Error fetching event:', error);
@@ -19128,7 +19229,7 @@ app.get('/api/events/:id', (req, res) => {
 app.post('/api/events', upload.single('image'), (req, res) => {
   try {
     const events = readDB('events.json');
-    
+
     const newEvent = {
       _id: generateId(),
       title: req.body.title,
@@ -19144,10 +19245,10 @@ app.post('/api/events', upload.single('image'), (req, res) => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    
+
     events.push(newEvent);
     writeDB('events.json', events);
-    
+
     res.status(201).json(newEvent);
   } catch (error) {
     console.error('Error creating event:', error);
@@ -19159,11 +19260,11 @@ app.put('/api/events/:id', upload.single('image'), (req, res) => {
   try {
     const events = readDB('events.json');
     const index = events.findIndex(e => e._id === req.params.id);
-    
+
     if (index === -1) {
       return res.status(404).json({ error: 'Event not found' });
     }
-    
+
     const updatedEvent = {
       ...events[index],
       title: req.body.title || events[index].title,
@@ -19176,7 +19277,7 @@ app.put('/api/events/:id', upload.single('image'), (req, res) => {
       status: req.body.status || events[index].status,
       updatedAt: new Date().toISOString()
     };
-    
+
     // Handle image update
     if (req.file) {
       // Delete old image if exists
@@ -19188,10 +19289,10 @@ app.put('/api/events/:id', upload.single('image'), (req, res) => {
       }
       updatedEvent.image = `/uploads/events/${req.file.filename}`;
     }
-    
+
     events[index] = updatedEvent;
     writeDB('events.json', events);
-    
+
     res.json(updatedEvent);
   } catch (error) {
     console.error('Error updating event:', error);
@@ -19203,11 +19304,11 @@ app.delete('/api/events/:id', (req, res) => {
   try {
     let events = readDB('events.json');
     const event = events.find(e => e._id === req.params.id);
-    
+
     if (!event) {
       return res.status(404).json({ error: 'Event not found' });
     }
-    
+
     // Delete associated image
     if (event.image) {
       const imagePath = path.join(__dirname, event.image);
@@ -19215,10 +19316,10 @@ app.delete('/api/events/:id', (req, res) => {
         fs.unlinkSync(imagePath);
       }
     }
-    
+
     events = events.filter(e => e._id !== req.params.id);
     writeDB('events.json', events);
-    
+
     res.json({ message: 'Event deleted successfully' });
   } catch (error) {
     console.error('Error deleting event:', error);
@@ -19248,7 +19349,7 @@ app.get("*", (req, res) => {
 });
 
 // ====== Start server ======
-httpsServer.listen(process.env.PORT || 1010, "0.0.0.0", () => {
-  const port = process.env.PORT || 1010;
+httpsServer.listen(process.env.PORT || 5050, "0.0.0.0", () => {
+  const port = process.env.PORT || 5050;
   console.log(`✅ Server running at https://01-30225:${port}`);
 });

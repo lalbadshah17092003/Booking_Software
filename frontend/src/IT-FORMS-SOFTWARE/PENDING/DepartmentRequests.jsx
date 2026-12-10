@@ -48,7 +48,7 @@ const DepartmentRequests = () => {
   const loadRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/requests/department-head",
+        "https://apodashboard:5050/api/requests/department-head",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -72,7 +72,7 @@ const DepartmentRequests = () => {
   const loadAssetRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/asset-request/pending/department-head",
+        "https://apodashboard:5050/api/asset-request/pending/department-head",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -96,7 +96,7 @@ const DepartmentRequests = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return;
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch audit logs");
@@ -170,7 +170,7 @@ const DepartmentRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/department-head`,
+        `https://apodashboard:5050/api/requests/${id}/department-head`,
         {
           method: "PATCH",
           headers: {
@@ -197,7 +197,7 @@ const DepartmentRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/department-head`,
+        `https://apodashboard:5050/api/asset-request/${id}/department-head`,
         {
           method: "PATCH",
           headers: {
@@ -223,8 +223,8 @@ const DepartmentRequests = () => {
     if (!confirmReqId || !confirmAction) return;
     try {
       const endpoint = confirmAction.includes("asset")
-        ? `https://01-30225:1010/api/asset-request/${confirmReqId}/department-head`
-        : `https://01-30225:1010/api/requests/${confirmReqId}/department-head`;
+        ? `https://apodashboard:5050/api/asset-request/${confirmReqId}/department-head`
+        : `https://apodashboard:5050/api/requests/${confirmReqId}/department-head`;
 
       const res = await fetch(endpoint, {
         method: "PATCH",
@@ -272,7 +272,7 @@ const DepartmentRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -296,7 +296,7 @@ const DepartmentRequests = () => {
   const handleAssetResubmit = async (id) => {
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/resubmit`,
+        `https://apodashboard:5050/api/asset-request/${id}/resubmit`,
         {
           method: "PUT",
           headers: {
@@ -337,8 +337,7 @@ const DepartmentRequests = () => {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // Mapping of backend field names -> user-friendly labels
@@ -808,9 +807,8 @@ const DepartmentRequests = () => {
             {/* ERROR MESSAGE INSIDE MODAL */}
             {modalError && (
               <p
-                className={`modal-error ${
-                  modalError.startsWith("✅") ? "success" : "error"
-                }`}
+                className={`modal-error ${modalError.startsWith("✅") ? "success" : "error"
+                  }`}
               >
                 {modalError}
               </p>
@@ -828,9 +826,8 @@ const DepartmentRequests = () => {
 
             <div className="phr-modal-actions">
               <button
-                className={`phr-btn confirm-btn ${
-                  confirmAction.type === "approve" ? "approve" : "decline"
-                }`}
+                className={`phr-btn confirm-btn ${confirmAction.type === "approve" ? "approve" : "decline"
+                  }`}
                 onClick={handleConfirm}
               >
                 {confirmAction.type === "approve"
@@ -910,7 +907,7 @@ const DepartmentRequests = () => {
             {/* Content */}
             <div className="audit-content">
               <p style={{ marginBottom: "0.75rem", fontWeight: 600 }}>
-               Approval is pending from : <span style={{ color: "#333" }}>
+                Approval is pending from : <span style={{ color: "#333" }}>
                   {nextApprovalStage ||
                     selectedAuditRequest?.nextStage?.name ||
                     selectedAuditRequest?.nextApprovalStage ||
@@ -954,8 +951,8 @@ const DepartmentRequests = () => {
 
                           {/* Human-readable changes */}
                           {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
+                            parsedRemarks.old &&
+                            parsedRemarks.new ? (
                             <div className="audit-changes">
                               {Object.keys(parsedRemarks.new).map(
                                 (rawField) => {
@@ -1023,9 +1020,9 @@ const DepartmentRequests = () => {
 
                                   // Handle all other fields
                                   return (
-                                      <p key={field}>
+                                    <p key={field}>
                                       {label} - {" "}
-                                      
+
                                       <b>{formatValue(newVal)}</b>
                                     </p>
                                   );
@@ -1143,7 +1140,7 @@ const DepartmentRequests = () => {
             };
 
             const res = await fetch(
-              `https://01-30225:1010/api/asset-request/${id}/modify`,
+              `https://apodashboard:5050/api/asset-request/${id}/modify`,
               {
                 method: "PATCH",
                 headers: {

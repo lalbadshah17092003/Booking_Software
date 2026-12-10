@@ -110,104 +110,104 @@ const Icons = {
 
 // Status mapping configuration
 const STATUS_CONFIG = {
-  pending_hod: { 
-    label: "Pending HOD Approval", 
-    icon: "Schedule", 
-    className: "med-status-pending" 
+  pending_hod: {
+    label: "Pending HOD Approval",
+    icon: "Schedule",
+    className: "med-status-pending"
   },
-  hod_approved: { 
-    label: "Approved by HOD", 
-    icon: "CheckCircle", 
-    className: "med-status-approved" 
+  hod_approved: {
+    label: "Approved by HOD",
+    icon: "CheckCircle",
+    className: "med-status-approved"
   },
-  hod_rejected: { 
-    label: "Rejected by HOD", 
-    icon: "Cancel", 
-    className: "med-status-rejected" 
+  hod_rejected: {
+    label: "Rejected by HOD",
+    icon: "Cancel",
+    className: "med-status-rejected"
   },
-  hod_modified: { 
-    label: "Modified by HOD", 
-    icon: "Error", 
-    className: "med-status-pending" 
+  hod_modified: {
+    label: "Modified by HOD",
+    icon: "Error",
+    className: "med-status-pending"
   },
-  it_pending: { 
-    label: "HOD Approved", 
-    icon: "CheckCircle", 
-    className: "med-status-approved" 
+  it_pending: {
+    label: "HOD Approved",
+    icon: "CheckCircle",
+    className: "med-status-approved"
   },
-  it_processing: { 
-    label: "IT Processing", 
-    icon: "Pending", 
-    className: "med-status-processing" 
+  it_processing: {
+    label: "IT Processing",
+    icon: "Pending",
+    className: "med-status-processing"
   },
-  it_completed: { 
-    label: "Completed by IT", 
-    icon: "CheckCircle", 
-    className: "med-status-completed" 
+  it_completed: {
+    label: "Completed by IT",
+    icon: "CheckCircle",
+    className: "med-status-completed"
   },
-  completed: { 
-    label: "Completed", 
-    icon: "CheckCircle", 
-    className: "med-status-completed" 
+  completed: {
+    label: "Completed",
+    icon: "CheckCircle",
+    className: "med-status-completed"
   },
-  it_rejected: { 
-    label: "Rejected by IT", 
-    icon: "Cancel", 
-    className: "med-status-rejected" 
+  it_rejected: {
+    label: "Rejected by IT",
+    icon: "Cancel",
+    className: "med-status-rejected"
   },
-  it_modified: { 
-    label: "Modified by IT", 
-    icon: "Error", 
-    className: "med-status-pending" 
+  it_modified: {
+    label: "Modified by IT",
+    icon: "Error",
+    className: "med-status-pending"
   },
-  cancelled: { 
-    label: "Cancelled", 
-    icon: "Cancel", 
-    className: "med-status-rejected" 
+  cancelled: {
+    label: "Cancelled",
+    icon: "Cancel",
+    className: "med-status-rejected"
   },
-  declined: { 
-    label: "Declined", 
-    icon: "Cancel", 
-    className: "med-status-rejected" 
+  declined: {
+    label: "Declined",
+    icon: "Cancel",
+    className: "med-status-rejected"
   },
-  on_hold: { 
-    label: "On Hold", 
-    icon: "Pending", 
-    className: "med-status-pending" 
+  on_hold: {
+    label: "On Hold",
+    icon: "Pending",
+    className: "med-status-pending"
   },
 };
 
 // Request type configuration
 const TYPE_CONFIG = {
-  new: { 
-    label: "New Asset", 
-    icon: "Computer", 
-    className: "med-type-new" 
+  new: {
+    label: "New Asset",
+    icon: "Computer",
+    className: "med-type-new"
   },
-  replacement: { 
-    label: "Replacement", 
-    icon: "SwapHoriz", 
-    className: "med-type-replacement" 
+  replacement: {
+    label: "Replacement",
+    icon: "SwapHoriz",
+    className: "med-type-replacement"
   },
-  assetDeactivation: { 
-    label: "Asset Deactivation", 
-    icon: "Delete", 
-    className: "med-type-deactivation" 
+  assetDeactivation: {
+    label: "Asset Deactivation",
+    icon: "Delete",
+    className: "med-type-deactivation"
   },
-  emailDeactivation: { 
-    label: "Email Deactivation", 
-    icon: "Email", 
-    className: "med-type-email" 
+  emailDeactivation: {
+    label: "Email Deactivation",
+    icon: "Email",
+    className: "med-type-email"
   },
-  transfer: { 
-    label: "Transfer", 
-    icon: "SwapHoriz", 
-    className: "med-type-transfer" 
+  transfer: {
+    label: "Transfer",
+    icon: "SwapHoriz",
+    className: "med-type-transfer"
   },
 };
 
 // API Base URL
-const API_BASE = "https://01-30225:1010";
+const API_BASE = "https://apodashboard:5050";
 
 // ==================== UTILITY FUNCTIONS ====================
 
@@ -223,14 +223,14 @@ const formatDate = (value, includeTime = true) => {
   if (!value) return "N/A";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
-  
+
   const options = {
     day: "2-digit",
     month: "short",
     year: "numeric",
     ...(includeTime && { hour: "2-digit", minute: "2-digit" }),
   };
-  
+
   return date.toLocaleDateString("en-GB", options);
 };
 
@@ -364,10 +364,10 @@ const ErrorDisplay = ({ error, onBack, isEmbedded }) => (
 // Header Component
 const RequestHeader = ({ request, isEmbedded, onBack }) => {
   const statusConfig = STATUS_CONFIG[request.currentStatus || request.status] || STATUS_CONFIG.pending_hod;
-  const typeConfig = TYPE_CONFIG[request.assetRequestType] || { 
-    label: request.assetRequestType, 
-    icon: "Assignment", 
-    className: "med-type-new" 
+  const typeConfig = TYPE_CONFIG[request.assetRequestType] || {
+    label: request.assetRequestType,
+    icon: "Assignment",
+    className: "med-type-new"
   };
 
   return (
@@ -485,9 +485,9 @@ const AssetDetailsRenderer = ({ asset, requestType }) => {
   if (requestType === "new") {
     const specs = asset.specifications || {};
     const pendriveDetails = asset.pendriveDetails || {};
-    const isPendrive = asset.assetType === "pendrive" || 
-                       String(asset.assetName || "").toLowerCase() === "pendrive" || 
-                       Boolean(pendriveDetails?.allocationType);
+    const isPendrive = asset.assetType === "pendrive" ||
+      String(asset.assetName || "").toLowerCase() === "pendrive" ||
+      Boolean(pendriveDetails?.allocationType);
     const hasSpecs = Boolean(specs.brand || specs.model || specs.configuration || specs.additionalSpecs);
 
     return (
@@ -554,10 +554,10 @@ const AssetDetailsRenderer = ({ asset, requestType }) => {
 
 // Assets Table Component
 const AssetsTable = ({ request }) => {
-  const typeConfig = TYPE_CONFIG[request.assetRequestType] || { 
-    label: request.assetRequestType, 
-    icon: "Assignment", 
-    className: "med-type-new" 
+  const typeConfig = TYPE_CONFIG[request.assetRequestType] || {
+    label: request.assetRequestType,
+    icon: "Assignment",
+    className: "med-type-new"
   };
 
   return (
@@ -585,13 +585,13 @@ const AssetsTable = ({ request }) => {
                       icon={<Icon name={typeConfig.icon} size={16} />}
                       sx={{
                         bgcolor: typeConfig.className === 'med-type-new' ? '#e8f0fe' :
-                                 typeConfig.className === 'med-type-replacement' ? '#fef7e0' :
-                                 typeConfig.className === 'med-type-deactivation' ? '#fce8e6' :
-                                 typeConfig.className === 'med-type-email' ? '#f3e8fd' : '#e6f4ea',
+                          typeConfig.className === 'med-type-replacement' ? '#fef7e0' :
+                            typeConfig.className === 'med-type-deactivation' ? '#fce8e6' :
+                              typeConfig.className === 'med-type-email' ? '#f3e8fd' : '#e6f4ea',
                         color: typeConfig.className === 'med-type-new' ? '#1a73e8' :
-                               typeConfig.className === 'med-type-replacement' ? '#e37400' :
-                               typeConfig.className === 'med-type-deactivation' ? '#d93025' :
-                               typeConfig.className === 'med-type-email' ? '#7b1fa2' : '#0d904f',
+                          typeConfig.className === 'med-type-replacement' ? '#e37400' :
+                            typeConfig.className === 'med-type-deactivation' ? '#d93025' :
+                              typeConfig.className === 'med-type-email' ? '#7b1fa2' : '#0d904f',
                         fontWeight: 500,
                         fontSize: "0.75rem",
                         height: 24,
@@ -689,25 +689,25 @@ const ActionButtons = ({ canHodAct, canItComplete, onAction }) => (
 // Timeline Component
 const RequestTimeline = ({ request }) => {
   const status = request.currentStatus || request.status;
-  
+
   const getStepStatus = (stepName) => {
-    switch(stepName) {
+    switch (stepName) {
       case 'submitted':
         return { status: 'completed', className: 'med-icon-completed med-step-completed' };
       case 'hod':
         if (status === 'hod_rejected') return { status: 'rejected', className: 'med-icon-rejected med-step-rejected' };
-        if (['hod_approved', 'it_pending', 'it_processing', 'it_completed', 'completed'].includes(status)) 
+        if (['hod_approved', 'it_pending', 'it_processing', 'it_completed', 'completed'].includes(status))
           return { status: 'completed', className: 'med-icon-completed med-step-completed' };
         if (status === 'pending_hod') return { status: 'in_progress', className: 'med-icon-progress' };
         return { status: 'pending', className: 'med-icon-pending' };
       case 'it':
         if (status === 'it_rejected') return { status: 'rejected', className: 'med-icon-rejected med-step-rejected' };
-        if (['it_completed', 'completed'].includes(status)) 
+        if (['it_completed', 'completed'].includes(status))
           return { status: 'completed', className: 'med-icon-completed med-step-completed' };
         if (status === 'it_processing') return { status: 'in_progress', className: 'med-icon-progress' };
         return { status: 'pending', className: 'med-icon-pending' };
       case 'completed':
-        if (['it_completed', 'completed'].includes(status)) 
+        if (['it_completed', 'completed'].includes(status))
           return { status: 'completed', className: 'med-icon-completed med-step-completed' };
         return { status: 'pending', className: 'med-icon-pending' };
       default:
@@ -873,9 +873,9 @@ const ActionDialog = ({ open, type, onClose, onSubmit, processing, request }) =>
 
           <div className="med-dialog-field">
             <label className="med-dialog-label">
-              {type === "reject" ? "Rejection Reason *" : 
-               type === "modify" ? "Modification Comments *" : 
-               type === "complete" ? "Completion Notes" : "Comments"}
+              {type === "reject" ? "Rejection Reason *" :
+                type === "modify" ? "Modification Comments *" :
+                  type === "complete" ? "Completion Notes" : "Comments"}
             </label>
             <textarea
               className="med-dialog-textarea"
@@ -883,16 +883,16 @@ const ActionDialog = ({ open, type, onClose, onSubmit, processing, request }) =>
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               required={config.requireComment}
-              placeholder={type === "reject" ? "Please provide a reason for rejection..." : 
-                          type === "complete" ? "Add completion notes..." : "Add your comments..."}
+              placeholder={type === "reject" ? "Please provide a reason for rejection..." :
+                type === "complete" ? "Add completion notes..." : "Add your comments..."}
             ></textarea>
           </div>
 
           {config.showReason && (
             <div className="med-dialog-field">
               <label className="med-dialog-label">Rejection Category</label>
-              <select 
-                className="med-dialog-textarea" 
+              <select
+                className="med-dialog-textarea"
                 style={{ minHeight: 'auto', height: '40px' }}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -916,11 +916,11 @@ const ActionDialog = ({ open, type, onClose, onSubmit, processing, request }) =>
             onClick={handleSubmit}
             disabled={processing || (config.requireComment && !comment && !reason)}
           >
-            {processing ? "Processing..." : 
-             type === "approve" ? "Approve" : 
-             type === "reject" ? "Reject" : 
-             type === "modify" ? "Submit Modification" : 
-             type === "complete" ? "Complete" : "Submit"}
+            {processing ? "Processing..." :
+              type === "approve" ? "Approve" :
+                type === "reject" ? "Reject" :
+                  type === "modify" ? "Submit Modification" :
+                    type === "complete" ? "Complete" : "Submit"}
           </button>
         </div>
       </div>
@@ -1060,10 +1060,10 @@ const ITRequestDetails = ({ requestId, embedded = false, onClose }) => {
 
   // Derived values
   const requestStatus = request?.currentStatus || request?.status;
-  const canHodAct = requestStatus === "pending_hod" && (isHod || isAdmin) && 
-                    !isStatusCompleted(requestStatus) && !isStatusClosed(requestStatus);
-  const canItComplete = ["hod_approved", "it_pending", "it_processing"].includes(requestStatus) && 
-                        (isIt || isAdmin) && !isStatusCompleted(requestStatus) && !isStatusClosed(requestStatus);
+  const canHodAct = requestStatus === "pending_hod" && (isHod || isAdmin) &&
+    !isStatusCompleted(requestStatus) && !isStatusClosed(requestStatus);
+  const canItComplete = ["hod_approved", "it_pending", "it_processing"].includes(requestStatus) &&
+    (isIt || isAdmin) && !isStatusCompleted(requestStatus) && !isStatusClosed(requestStatus);
 
   // Loading state
   if (loading) {
@@ -1107,26 +1107,26 @@ const ITRequestDetails = ({ requestId, embedded = false, onClose }) => {
         {/* Right Column */}
         <div>
           <StatusCard request={request} />
-          
-          <PersonDetailsCard 
-            title="HOD Information" 
-            icon="Person" 
-            person={request.hodDetails} 
-            avatarClass="med-avatar-info" 
+
+          <PersonDetailsCard
+            title="HOD Information"
+            icon="Person"
+            person={request.hodDetails}
+            avatarClass="med-avatar-info"
           />
-          
-          <PersonDetailsCard 
-            title="IT Information" 
-            icon="Computer" 
-            person={request.itDetails} 
-            avatarClass="med-avatar-primary" 
+
+          <PersonDetailsCard
+            title="IT Information"
+            icon="Computer"
+            person={request.itDetails}
+            avatarClass="med-avatar-primary"
           />
-          
+
           {(canHodAct || canItComplete) && (
-            <ActionButtons 
-              canHodAct={canHodAct} 
-              canItComplete={canItComplete} 
-              onAction={handleOpenActionDialog} 
+            <ActionButtons
+              canHodAct={canHodAct}
+              canItComplete={canItComplete}
+              onAction={handleOpenActionDialog}
             />
           )}
         </div>
@@ -1135,15 +1135,15 @@ const ITRequestDetails = ({ requestId, embedded = false, onClose }) => {
       {/* Tabs Section */}
       <div className="med-tabs-container">
         <div className="med-tabs-header">
-          <button 
-            className={`med-tab-btn ${activeTab === 0 ? 'med-tab-active' : ''}`} 
+          <button
+            className={`med-tab-btn ${activeTab === 0 ? 'med-tab-active' : ''}`}
             onClick={() => setActiveTab(0)}
           >
             <Icon name="Timeline" size={20} />
             Timeline
           </button>
-          <button 
-            className={`med-tab-btn ${activeTab === 1 ? 'med-tab-active' : ''}`} 
+          <button
+            className={`med-tab-btn ${activeTab === 1 ? 'med-tab-active' : ''}`}
             onClick={() => setActiveTab(1)}
           >
             <Icon name="History" size={20} />
@@ -1157,7 +1157,7 @@ const ITRequestDetails = ({ requestId, embedded = false, onClose }) => {
       </div>
 
       {/* Action Dialog */}
-      <ActionDialog 
+      <ActionDialog
         open={actionDialog.open}
         type={actionDialog.type}
         onClose={handleCloseActionDialog}

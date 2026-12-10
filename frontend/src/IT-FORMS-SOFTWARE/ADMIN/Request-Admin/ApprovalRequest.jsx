@@ -16,7 +16,7 @@ function CompleteRequest() {
 
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [selectedAssetRequest, setSelectedAssetRequest] = useState(null);
-  
+
   const [assignedWindowsId, setAssignedWindowsId] = useState("");
   const [assignedEmailId, setAssignedEmailId] = useState("@apotheconpharma.com");
   const [assignedInternetId, setAssignedInternetId] = useState("");
@@ -53,13 +53,13 @@ function CompleteRequest() {
     setLoading(true);
     try {
       const res1 = await axios.get(
-        "https://01-30225:1010/api/requests/approved",
+        "https://apodashboard:5050/api/requests/approved",
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setRequests(Array.isArray(res1.data) ? res1.data : []);
 
       const res2 = await axios.get(
-        "https://01-30225:1010/api/asset-request/approved",
+        "https://apodashboard:5050/api/asset-request/approved",
         { headers: { Authorization: `Bearer ${token}` } }
       );
       setAssetRequests(Array.isArray(res2.data) ? res2.data : []);
@@ -73,7 +73,7 @@ function CompleteRequest() {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return;
     try {
-      const res = await axios.get(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await axios.get(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setAuditLogs((prev) => ({ ...prev, [id]: res.data }));
@@ -127,10 +127,10 @@ function CompleteRequest() {
       remark: req.remark || req.remarks || "",
       folders: req.folders
         ? req.folders.map((f) => ({
-            name: f.name || "",
-            read: !!f.read,
-            write: !!f.write,
-          }))
+          name: f.name || "",
+          read: !!f.read,
+          write: !!f.write,
+        }))
         : [],
     });
     setShowModal(true);
@@ -140,7 +140,7 @@ function CompleteRequest() {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -201,7 +201,7 @@ function CompleteRequest() {
       };
 
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/modify`,
+        `https://apodashboard:5050/api/asset-request/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -263,7 +263,7 @@ function CompleteRequest() {
 
     try {
       await axios.patch(
-        `https://01-30225:1010/api/requests/${selectedRequest._id}/complete`,
+        `https://apodashboard:5050/api/requests/${selectedRequest._id}/complete`,
         {
           remarks: remarks[selectedRequest._id] || "",
           assignedWindowsId,
@@ -300,7 +300,7 @@ function CompleteRequest() {
 
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${selectedAssetRequest._id}/complete`,
+        `https://apodashboard:5050/api/asset-request/${selectedAssetRequest._id}/complete`,
         {
           method: "PATCH",
           headers: {
@@ -339,8 +339,8 @@ function CompleteRequest() {
 
       const url =
         declineType === "asset"
-          ? `https://01-30225:1010/api/asset-request/${declineId}/decline`
-          : `https://01-30225:1010/api/requests/${declineId}/decline`;
+          ? `https://apodashboard:5050/api/asset-request/${declineId}/decline`
+          : `https://apodashboard:5050/api/requests/${declineId}/decline`;
 
       const res = await fetch(url, {
         method: "PATCH",
@@ -418,8 +418,7 @@ function CompleteRequest() {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   if (loading) return <p className="phr-loading">Loading requests...</p>;
@@ -492,7 +491,7 @@ function CompleteRequest() {
                 </p>
               </div>
 
-              
+
               {/* Justification Section */}
               {req.justification && (
                 <div className="phr-justification-panel glass-panel">
@@ -894,8 +893,8 @@ function CompleteRequest() {
 
                           {/* Human-readable changes */}
                           {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
+                            parsedRemarks.old &&
+                            parsedRemarks.new ? (
                             <div className="audit-changes">
                               {Object.keys(parsedRemarks.new).map(
                                 (rawField) => {

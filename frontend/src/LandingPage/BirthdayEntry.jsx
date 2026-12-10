@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
-const API_URL = "https://01-30225:1010/api/birthdays";
+const API_URL = "https://apodashboard:5050/api/birthdays";
 
 export default function BirthdayManager() {
   const [form, setForm] = useState({
@@ -22,7 +22,7 @@ export default function BirthdayManager() {
     try {
       await axios.post(API_URL, form);
       setMessage("✅ Birthday added!");
-      setForm({ name: "", employeeId: "", department: "",  birthday: "" });
+      setForm({ name: "", employeeId: "", department: "", birthday: "" });
     } catch {
       setMessage("❌ Failed to add birthday.");
     }

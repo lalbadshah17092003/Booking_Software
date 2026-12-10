@@ -13,7 +13,7 @@ const Birthdaywishes = ({ employeeId }) => {
       try {
         const token = sessionStorage.getItem("token");
         const res = await axios.get(
-          `https://01-30225:1010/api/birthday-wishes/${employeeId}`,
+          `https://apodashboard:5050/api/birthday-wishes/${employeeId}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         setWishes(res.data);

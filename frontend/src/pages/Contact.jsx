@@ -9,7 +9,7 @@ export default function Contact() {
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
   const [ExtensionNo, setExtensionNo] = useState("");
-  const [ , setError] = useState("");
+  const [, setError] = useState("");
   const handleSubmit = async (e) => {
     e.preventDefault();
     // Validate the form fields
@@ -19,7 +19,7 @@ export default function Contact() {
     }
     try {
       // Sending form data to the backend
-      const response = await axios.post("https://01-30225:1010/api/query", {
+      const response = await axios.post("https://apodashboard:5050/api/query", {
         empName,
         email,
         query,

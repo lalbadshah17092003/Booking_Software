@@ -276,7 +276,7 @@ const RequestAssetForm = () => {
       try {
         const token = sessionStorage.getItem("token");
         const res = await axios.get(
-          "https://01-30225:1010/api/staff/universal",
+          "https://apodashboard:5050/api/staff/universal",
           {
             headers: { Authorization: `Bearer ${token}` },
           }
@@ -358,7 +358,7 @@ const RequestAssetForm = () => {
 
       if (isEditMode) {
         const response = await axios.put(
-          `https://01-30225:1010/api/asset-request/${editRequestId}/resubmit-reverted`,
+          `https://apodashboard:5050/api/asset-request/${editRequestId}/resubmit-reverted`,
           { password: editPassword, updates: payload },
           { headers: token ? { Authorization: `Bearer ${token}` } : {} },
         );
@@ -373,7 +373,7 @@ const RequestAssetForm = () => {
         setTimeout(() => navigate("/it-forms-dashboard"), 2500);
       } else {
         const response = await axios.post(
-          `https://01-30225:1010/api/user/asset-request`,
+          `https://apodashboard:5050/api/user/asset-request`,
           payload,
           {
             headers: { Authorization: `Bearer ${token}` },

@@ -117,7 +117,7 @@ const MyRequests = () => {
           approvers: [...existing.approvers, newApprover],
           latestApproval:
             new Date(req.approvedAt || req.createdAt) >
-            new Date(existing.latestApproval)
+              new Date(existing.latestApproval)
               ? req.approvedAt || req.createdAt
               : existing.latestApproval,
         });
@@ -130,11 +130,11 @@ const MyRequests = () => {
     );
   }, [actedRequests]);
 
-  
-    const [, setProcessing] = useState(false);
-    
 
-    // Update the resume function to handle both HR and Asset requests
+  const [, setProcessing] = useState(false);
+
+
+  // Update the resume function to handle both HR and Asset requests
   const handleResumeAction = async (id, type) => {
     if (!window.confirm("Are you sure you want to resume this request?"))
       return;
@@ -143,9 +143,9 @@ const MyRequests = () => {
     try {
       let endpoint;
       if (type === "hr") {
-        endpoint = `https://01-30225:1010/api/requests/${id}/resume`;
+        endpoint = `https://apodashboard:5050/api/requests/${id}/resume`;
       } else {
-        endpoint = `https://01-30225:1010/api/asset-request/${id}/resume`;
+        endpoint = `https://apodashboard:5050/api/asset-request/${id}/resume`;
       }
 
       const res = await fetch(endpoint, {
@@ -221,7 +221,7 @@ const MyRequests = () => {
   // ======================================================
   const loadRequests = async () => {
     try {
-      const res = await fetch("https://01-30225:1010/api/my-access-requests", {
+      const res = await fetch("https://apodashboard:5050/api/my-access-requests", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -261,7 +261,7 @@ const MyRequests = () => {
   // ======================================================
   const loadAssetRequests = async () => {
     try {
-      const res = await fetch("https://01-30225:1010/api/asset-request/my", {
+      const res = await fetch("https://apodashboard:5050/api/asset-request/my", {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -330,8 +330,7 @@ const MyRequests = () => {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // ======================================================
@@ -340,7 +339,7 @@ const MyRequests = () => {
   const loadActedRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/my-approved-requests",
+        "https://apodashboard:5050/api/my-approved-requests",
         {
           headers: { Authorization: `Bearer ${token}` },
         },
@@ -383,7 +382,7 @@ const MyRequests = () => {
     if (auditLogs[id]) return;
 
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -411,8 +410,8 @@ const MyRequests = () => {
       const isAsset = resubmitTarget.type === "asset";
 
       const url = isAsset
-        ? `https://01-30225:1010/api/asset-requests/${resubmitTarget.id}/resubmit-after-completion`
-        : `https://01-30225:1010/api/requests/${resubmitTarget.id}/resubmit-after-completion`;
+        ? `https://apodashboard:5050/api/asset-requests/${resubmitTarget.id}/resubmit-after-completion`
+        : `https://apodashboard:5050/api/requests/${resubmitTarget.id}/resubmit-after-completion`;
 
       const res = await fetch(url, {
         method: "PATCH",
@@ -840,8 +839,8 @@ const MyRequests = () => {
                           </p>
 
                           {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
+                            parsedRemarks.old &&
+                            parsedRemarks.new ? (
                             <div className="audit-changes">
                               {Object.keys(parsedRemarks.new).map(
                                 (rawField) => {
@@ -1086,7 +1085,7 @@ const RequestCard = ({
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -1325,24 +1324,24 @@ const RequestCard = ({
 
             {canContinueOnHold && (
               <>
-            <button
-              className="dha-modify-btn"
-              onClick={() =>
-                req.assetRequest ? enableAssetEdit(req) : enableEdit(req)
-              }
-              title="Modify Request"
-            >
-              ✏️ Modify
-            </button>
-             {isOnHold && (
-                      <button
-                        className="held-action-btn resume-btn"
-                        onClick={() => handleResumeAction(req._id, requestType)}
-                        disabled={processing}
-                      >
-                        ▶️ {processing ? "Resuming..." : "Resume"}
-                      </button>
-                    )}
+                <button
+                  className="dha-modify-btn"
+                  onClick={() =>
+                    req.assetRequest ? enableAssetEdit(req) : enableEdit(req)
+                  }
+                  title="Modify Request"
+                >
+                  ✏️ Modify
+                </button>
+                {isOnHold && (
+                  <button
+                    className="held-action-btn resume-btn"
+                    onClick={() => handleResumeAction(req._id, requestType)}
+                    disabled={processing}
+                  >
+                    ▶️ {processing ? "Resuming..." : "Resume"}
+                  </button>
+                )}
               </>
             )}
 
@@ -1411,7 +1410,7 @@ const RequestCard = ({
               remarks: editData.remarks || "",
             };
             const res = await fetch(
-              `https://01-30225:1010/api/asset-request/${id}/modify`,
+              `https://apodashboard:5050/api/asset-request/${id}/modify`,
               {
                 method: "PATCH",
                 headers: {

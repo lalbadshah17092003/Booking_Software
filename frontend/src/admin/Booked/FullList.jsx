@@ -5,9 +5,9 @@ import "./FullList.css";
 import { Button, Chip, IconButton } from "@mui/material";
 import jsPDF from "jspdf";
 import { applyPlugin } from "jspdf-autotable";
-import { 
-  FileDownload, 
-  PictureAsPdf, 
+import {
+  FileDownload,
+  PictureAsPdf,
   Schedule,
   Person,
   Room,
@@ -28,7 +28,7 @@ const FullList = () => {
     date: "",
     status: "",
   });
-  const [searchTerm, ] = useState("");
+  const [searchTerm,] = useState("");
   const [sortBy, setSortBy] = useState("date");
   const [sortOrder, setSortOrder] = useState("desc");
 
@@ -37,7 +37,7 @@ const FullList = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          "https://01-30225:1010/api/booking"
+          "https://apodashboard:5050/api/booking"
         );
         setBookings(response.data);
       } catch (err) {
@@ -82,21 +82,21 @@ const FullList = () => {
         : true;
       const matchesSearch = searchTerm
         ? booking.empName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          booking.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          booking.room.toLowerCase().includes(searchTerm.toLowerCase())
+        booking.employeeId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        booking.room.toLowerCase().includes(searchTerm.toLowerCase())
         : true;
-      
+
       return matchesRoom && matchesDate && matchesStatus && matchesSearch;
     })
     .sort((a, b) => {
       let aValue = a[sortBy];
       let bValue = b[sortBy];
-      
+
       if (sortBy === "date") {
         aValue = new Date(aValue);
         bValue = new Date(bValue);
       }
-      
+
       if (sortOrder === "asc") {
         return aValue > bValue ? 1 : -1;
       } else {
@@ -223,24 +223,24 @@ const FullList = () => {
 
   return (
     <div className="full-list-container">
-        <div className="filter-container">
+      <div className="filter-container">
         <label>
           <b>Room:</b>
           <select
-              name="room"
-              placeholder="Filter by Room"
-              value={filter.room}
-              onChange={handleFilterChange}
-            >
-             <option value="">Select Room</option>
-              <option value="Admin Conference Room">
-                Admin Conference Room
-              </option>
-              <option value="QA Conference Room">QA Conference Room</option>     
-              <option value="QA Training Room">QA Training Room</option>
-              <option value="Meeting Room 1">Meeting Room 1</option>
-              <option value="Meeting Room 2">Meeting Room 2</option>
-            </select>
+            name="room"
+            placeholder="Filter by Room"
+            value={filter.room}
+            onChange={handleFilterChange}
+          >
+            <option value="">Select Room</option>
+            <option value="Admin Conference Room">
+              Admin Conference Room
+            </option>
+            <option value="QA Conference Room">QA Conference Room</option>
+            <option value="QA Training Room">QA Training Room</option>
+            <option value="Meeting Room 1">Meeting Room 1</option>
+            <option value="Meeting Room 2">Meeting Room 2</option>
+          </select>
         </label>
         <label>
           <b>Date:</b>
@@ -270,12 +270,12 @@ const FullList = () => {
           </select>
         </label>
         <label>
-        <IconButton 
-              onClick={() => handleSort("date")}
-              className={`sort-btn ${sortBy === "date" ? "active" : ""}`}
-            >
-              {sortBy === "date" && sortOrder === "asc" ? <TrendingUp /> : <TrendingDown />}
-            </IconButton>
+          <IconButton
+            onClick={() => handleSort("date")}
+            className={`sort-btn ${sortBy === "date" ? "active" : ""}`}
+          >
+            {sortBy === "date" && sortOrder === "asc" ? <TrendingUp /> : <TrendingDown />}
+          </IconButton>
         </label>
       </div>
       {/* Export Buttons */}
@@ -306,8 +306,8 @@ const FullList = () => {
       ) : (
         <div className="bookings-grid">
           {filteredAndSortedBookings.map((booking, index) => (
-            <div 
-              key={booking._id} 
+            <div
+              key={booking._id}
               className="booking-card"
               style={{ animationDelay: `${index * 0.1}s` }}
             >
@@ -365,7 +365,7 @@ const FullList = () => {
                   </div>
                 )}
 
-             
+
               </div>
 
               {/* Card Footer */}

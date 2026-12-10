@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-const API_BASE = "https://01-30225:1010";
+const API_BASE = "https://apodashboard:5050";
 
 const S = {
   wrap: { display: "flex", flexDirection: "column", gap: 20 },

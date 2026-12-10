@@ -2,7 +2,7 @@ import axios from "axios";
 import { attachGlobalLoading } from "../../../../context/loadingBridge";
 
 const api = axios.create({
-  baseURL: "https://01-30225:1010",
+  baseURL: "https://apodashboard:5050",
 });
 
 attachGlobalLoading(api);

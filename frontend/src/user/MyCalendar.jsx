@@ -22,7 +22,7 @@ const MyCalendar = () => {
       setLoading(true);
       try {
         const response = await axios.get(
-          "https://01-30225:1010/api/booking"
+          "https://apodashboard:5050/api/booking"
         );
 
         // Filter bookings by status ("approved" and "ongoing")
@@ -116,34 +116,34 @@ const MyCalendar = () => {
       ) : (
         <div className="calendar-container">
           <div className="filter-container">
-        <label>
-          <b>Room:</b>
-          <select
-              name="room"
-              placeholder="Filter by Room"
-              value={filter.room}
-              onChange={handleFilterChange}
-            >
-             <option value="">Select Room</option>
-              <option value="Admin Conference Room">
-                Admin Conference Room
-              </option>
-              <option value="QA Conference Room">QA Conference Room</option>     
-              <option value="QA Training Room">QA Training Room</option>
-              <option value="Meeting Room 1">Meeting Room 1</option>
-              <option value="Meeting Room 2">Meeting Room 2</option>
-            </select>
-        </label>
-        <label>
-          <b>Date:</b>
-          <input
-            type="date"
-            name="date"
-            value={filter.date}
-            onChange={handleFilterChange}
-          />
-        </label>
-      </div>
+            <label>
+              <b>Room:</b>
+              <select
+                name="room"
+                placeholder="Filter by Room"
+                value={filter.room}
+                onChange={handleFilterChange}
+              >
+                <option value="">Select Room</option>
+                <option value="Admin Conference Room">
+                  Admin Conference Room
+                </option>
+                <option value="QA Conference Room">QA Conference Room</option>
+                <option value="QA Training Room">QA Training Room</option>
+                <option value="Meeting Room 1">Meeting Room 1</option>
+                <option value="Meeting Room 2">Meeting Room 2</option>
+              </select>
+            </label>
+            <label>
+              <b>Date:</b>
+              <input
+                type="date"
+                name="date"
+                value={filter.date}
+                onChange={handleFilterChange}
+              />
+            </label>
+          </div>
           <FullCalendar
             plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin]}
             initialView="timeGridWeek"
@@ -159,11 +159,11 @@ const MyCalendar = () => {
       )}
 
       {showEventDetails && selectedEvent && (
-       <div
-       id="event-details-popup"
-       className={`event-details-popup ${selectedEvent.status.toLowerCase()} ${selectedEvent.status === "ongoing" ? "ongoing-event" : ""}`}
-       onMouseDown={makePopupDraggable}
-     >
+        <div
+          id="event-details-popup"
+          className={`event-details-popup ${selectedEvent.status.toLowerCase()} ${selectedEvent.status === "ongoing" ? "ongoing-event" : ""}`}
+          onMouseDown={makePopupDraggable}
+        >
           <div className="event-details-header">
             <h3>Event Details</h3>
             <button

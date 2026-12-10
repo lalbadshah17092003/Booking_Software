@@ -53,7 +53,7 @@ const PendingHRRequests = () => {
   const loadRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/requests/pending/hr",
+        "https://apodashboard:5050/api/requests/pending/hr",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -70,7 +70,7 @@ const PendingHRRequests = () => {
   const loadAssetRequests = async () => {
     try {
       const res = await fetch(
-        "https://01-30225:1010/api/asset-request/pending/hr",
+        "https://apodashboard:5050/api/asset-request/pending/hr",
         {
           headers: { Authorization: `Bearer ${token}` },
         }
@@ -87,7 +87,7 @@ const PendingHRRequests = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return; // prevent duplicate fetch
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch audit logs");
@@ -103,7 +103,7 @@ const PendingHRRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/hra-head`,
+        `https://apodashboard:5050/api/requests/${id}/hra-head`,
         {
           method: "PATCH",
           headers: {
@@ -142,7 +142,7 @@ const PendingHRRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/hra-head`,
+        `https://apodashboard:5050/api/asset-request/${id}/hra-head`,
         {
           method: "PATCH",
           headers: {
@@ -168,7 +168,7 @@ const PendingHRRequests = () => {
   const handleAssetResubmit = async (id) => {
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/asset-request/${id}/resubmit`,
+        `https://apodashboard:5050/api/asset-request/${id}/resubmit`,
         {
           method: "PUT",
           headers: {
@@ -230,7 +230,7 @@ const PendingHRRequests = () => {
     setProcessing(true);
     try {
       const res = await fetch(
-        `https://01-30225:1010/api/requests/${id}/modify`,
+        `https://apodashboard:5050/api/requests/${id}/modify`,
         {
           method: "PATCH",
           headers: {
@@ -325,8 +325,7 @@ const PendingHRRequests = () => {
   };
 
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // UI states
@@ -800,9 +799,8 @@ const PendingHRRequests = () => {
             {/* ERROR MESSAGE INSIDE MODAL */}
             {modalError && (
               <p
-                className={`modal-error ${
-                  modalError.startsWith("✅") ? "success" : "error"
-                }`}
+                className={`modal-error ${modalError.startsWith("✅") ? "success" : "error"
+                  }`}
               >
                 {modalError}
               </p>
@@ -820,9 +818,8 @@ const PendingHRRequests = () => {
 
             <div className="phr-modal-actions">
               <button
-                className={`phr-btn confirm-btn ${
-                  confirmAction.type === "approve" ? "approve" : "decline"
-                }`}
+                className={`phr-btn confirm-btn ${confirmAction.type === "approve" ? "approve" : "decline"
+                  }`}
                 onClick={handleConfirm}
               >
                 {confirmAction.type === "approve"
@@ -876,14 +873,14 @@ const PendingHRRequests = () => {
               <p style={{ marginBottom: "0.75rem", fontWeight: 600 }}>
                 Next approval stage is: <span style={{ color: "#333" }}>
                   {(selectedAuditRequest?.status || "").toLowerCase() ===
-                  "approved"
+                    "approved"
                     ? "Request is approved"
                     : nextApprovalStage ||
-                      selectedAuditRequest?.nextStage?.name ||
-                      selectedAuditRequest?.nextApprovalStage ||
-                      selectedAuditRequest?.currentStage ||
-                      selectedAuditRequest?.stage ||
-                      "(not set)"}
+                    selectedAuditRequest?.nextStage?.name ||
+                    selectedAuditRequest?.nextApprovalStage ||
+                    selectedAuditRequest?.currentStage ||
+                    selectedAuditRequest?.stage ||
+                    "(not set)"}
                 </span>
               </p>
               {auditLogs[auditReqId] ? (
@@ -938,8 +935,8 @@ const PendingHRRequests = () => {
                           {/* Human-readable changes */}
                           {/* Structured diff: prefer old/new shape */}
                           {((parsedRemarks && parsedRemarks.old && parsedRemarks.new) ||
-                          changesPayload ||
-                          (parsedRemarks && typeof parsedRemarks === "object" && !Array.isArray(parsedRemarks))) ? (
+                            changesPayload ||
+                            (parsedRemarks && typeof parsedRemarks === "object" && !Array.isArray(parsedRemarks))) ? (
                             <div className="audit-changes">
                               {/* old/new shape */}
                               {parsedRemarks && parsedRemarks.old && parsedRemarks.new && (
@@ -974,9 +971,9 @@ const PendingHRRequests = () => {
                                         )}
                                         {modified.length > 0 && (
                                           <p>✏️ <b>Updated Folders:</b> {modified.map((f) => {
-                                              const of = oldFolders.find((of) => of.name === f.name);
-                                              return (<span key={f.name}> {formatFolder(of)} ➝ {formatFolder(f)}</span>);
-                                            })}
+                                            const of = oldFolders.find((of) => of.name === f.name);
+                                            return (<span key={f.name}> {formatFolder(of)} ➝ {formatFolder(f)}</span>);
+                                          })}
                                           </p>
                                         )}
                                       </div>
@@ -997,9 +994,9 @@ const PendingHRRequests = () => {
                                   }
 
                                   return (
-                                      <p key={field}>
+                                    <p key={field}>
                                       {label} - {" "}
-                                      
+
                                       <b>{formatValue(newVal)}</b>
                                     </p>
                                   );
@@ -1119,7 +1116,7 @@ const PendingHRRequests = () => {
               remark: editData.remark || "",
             };
             const res = await fetch(
-              `https://01-30225:1010/api/asset-request/${id}/modify`,
+              `https://apodashboard:5050/api/asset-request/${id}/modify`,
               {
                 method: "PATCH",
                 headers: {

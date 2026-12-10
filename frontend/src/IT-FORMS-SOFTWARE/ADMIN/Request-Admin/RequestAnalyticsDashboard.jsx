@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import Categories from "./utils/Categories";
 import DepartmentCards from "./utils/DepartmentCards";
 
-const API_BASE = "https://01-30225:1010";
+const API_BASE = "https://apodashboard:5050";
 
 /* ---------- shared style helpers ---------- */
 const S = {

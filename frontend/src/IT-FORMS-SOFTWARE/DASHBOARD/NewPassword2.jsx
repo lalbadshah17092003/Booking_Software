@@ -33,7 +33,7 @@ const NewPassword = () => {
 
       // Fetch employee name using employeeId
       axios
-        .get(`https://01-30225:1010/api/staff/${empId}`, {
+        .get(`https://apodashboard:5050/api/staff/${empId}`, {
           headers: { Authorization: `Bearer ${token}` },
         })
         .then((res) => {
@@ -54,49 +54,49 @@ const NewPassword = () => {
   };
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const passwordRegex =
-    /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+    const passwordRegex =
+      /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
 
-  if (!passwordRegex.test(formData.newPassword)) {
-    setError(
-      "Password must be at least 6 characters long, contain at least one number, one letter, and one special character."
-    );
-    return;
-  }
+    if (!passwordRegex.test(formData.newPassword)) {
+      setError(
+        "Password must be at least 6 characters long, contain at least one number, one letter, and one special character."
+      );
+      return;
+    }
 
-  if (formData.newPassword !== formData.confirmPassword) {
-    setError("Passwords do not match.");
-    return;
-  }
+    if (formData.newPassword !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-  if (formData.newPassword.length < 6) {
-    setError("Password must be at least 6 characters.");
-    return;
-  }
+    if (formData.newPassword.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
 
-  try {
-  await axios.put(
-    `https://01-30225:1010/api/staff/${employeeInfo.employeeId}/update-password`,
-    { newPassword: formData.newPassword },
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
+    try {
+      await axios.put(
+        `https://apodashboard:5050/api/staff/${employeeInfo.employeeId}/update-password`,
+        { newPassword: formData.newPassword },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-  // ✅ Remove all session info and set reset-complete flag
-  sessionStorage.removeItem("token");
-  sessionStorage.removeItem("role");
-  sessionStorage.removeItem("employeeId");
-  sessionStorage.removeItem("requiresPasswordReset");
-  sessionStorage.setItem("hasCompletedPasswordReset", "true");
+      // ✅ Remove all session info and set reset-complete flag
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("role");
+      sessionStorage.removeItem("employeeId");
+      sessionStorage.removeItem("requiresPasswordReset");
+      sessionStorage.setItem("hasCompletedPasswordReset", "true");
 
-  alert("Password updated successfully. Please log in again.");
-  navigate("/login2");
-} catch (err) {
-  console.error("Password update failed:", err.response?.data || err);
-  setError("Failed to update password. Please try again.");
-}
-};
+      alert("Password updated successfully. Please log in again.");
+      navigate("/login2");
+    } catch (err) {
+      console.error("Password update failed:", err.response?.data || err);
+      setError("Failed to update password. Please try again.");
+    }
+  };
 
 
   return (

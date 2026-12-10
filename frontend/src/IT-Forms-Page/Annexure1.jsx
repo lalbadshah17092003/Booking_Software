@@ -217,7 +217,7 @@ const RequestForm = () => {
     setOtherDomainAccess(checked);
     if (checked) setInternalAccess(true);
   };
-const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
+  const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
   const predefinedFolders = [
     "Common",
     "MSDS",
@@ -343,7 +343,7 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
       try {
         const token = sessionStorage.getItem("token");
         const res = await axios.get(
-          "https://01-30225:1010/api/staff/universal",
+          "https://apodashboard:5050/api/staff/universal",
           {
             headers: { Authorization: `Bearer ${token}` },
           },
@@ -376,7 +376,7 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
       isValid = false;
     }
 
-    
+
     // ✅ If Email ID selected → at least one email option
     if (emailId && !internalAccess && !otherDomainAccess && !mobileEmailAccess) {
       newErrors.requestTypes =
@@ -538,14 +538,14 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
 
       if (isEditMode) {
         const response = await axios.put(
-          `https://01-30225:1010/api/requests/${editRequestId}/resubmit-reverted`,
+          `https://apodashboard:5050/api/requests/${editRequestId}/resubmit-reverted`,
           { password: editPassword, updates: payload },
           { headers: token ? { Authorization: `Bearer ${token}` } : {} },
         );
         setCreatedRequestNumber(
           response?.data?.requestNumber ||
-            response?.data?.request?.requestNumber ||
-            createdRequestNumber,
+          response?.data?.request?.requestNumber ||
+          createdRequestNumber,
         );
         setSubmitStatus("success");
         setShowSuccess(true);
@@ -553,7 +553,7 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
         setTimeout(() => navigate("/it-forms-dashboard"), 2500);
       } else {
         const response = await axios.post(
-          `https://01-30225:1010/api/user/form-request`,
+          `https://apodashboard:5050/api/user/form-request`,
           payload,
           {
             headers: { Authorization: `Bearer ${token}` },
@@ -561,8 +561,8 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
         );
         setCreatedRequestNumber(
           response?.data?.requestNumber ||
-            response?.data?.request?.requestNumber ||
-            "",
+          response?.data?.request?.requestNumber ||
+          "",
         );
         setSubmitStatus("success");
         setShowSuccess(true);
@@ -622,7 +622,7 @@ const [mobileEmailAccess, setMobileEmailAccess] = useState(false);
               )}
             </Box>
           </Box>
-          
+
 
           <form onSubmit={handleSubmit}>
             {/* Employee ID */}

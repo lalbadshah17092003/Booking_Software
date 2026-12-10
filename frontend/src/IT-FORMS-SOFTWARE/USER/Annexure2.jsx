@@ -169,7 +169,7 @@ const RequestAssetForm = () => {
     async function fetchAllEmployees() {
       try {
         const token = sessionStorage.getItem("token");
-        const res = await axios.get("https://01-30225:1010/api/staff", {
+        const res = await axios.get("https://apodashboard:5050/api/staff/active", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setAllEmployees(res.data);
@@ -245,7 +245,7 @@ const RequestAssetForm = () => {
         hodEmail,
       };
       const token = sessionStorage.getItem("token");
-      await axios.post(`https://01-30225:1010/api/asset-request`, payload, {
+      await axios.post(`https://apodashboard:5050/api/asset-request`, payload, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setSubmitStatus("success");
@@ -350,7 +350,7 @@ const RequestAssetForm = () => {
             </Box>
           </Box>
 
-          
+
 
           <form onSubmit={handleSubmit}>
             {/* Personal Details */}
@@ -607,14 +607,14 @@ const RequestAssetForm = () => {
                     {Object.entries(assetRequest).filter(
                       ([k, v]) => v && k !== "otherText"
                     ).length === 0 && (
-                      <Typography
-                        variant="body2"
-                        sx={{ mt: 1 }}
-                        color="text.secondary"
-                      >
-                        Select at least one asset to proceed.
-                      </Typography>
-                    )}
+                        <Typography
+                          variant="body2"
+                          sx={{ mt: 1 }}
+                          color="text.secondary"
+                        >
+                          Select at least one asset to proceed.
+                        </Typography>
+                      )}
                     {errors.assets && (
                       <Typography variant="body2" color="error" sx={{ mt: 1 }}>
                         {errors.assets}

@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import axios from "axios";
 
-const API_URL = "https://01-30225:1010";
+const API_URL = "https://apodashboard:5050";
 
 const usePageTracker = () => {
   const location = useLocation();
@@ -28,7 +28,7 @@ const usePageTracker = () => {
           }
         );
 
-        
+
       } catch (error) {
         // Log detailed error information
         const errorDetails = {
@@ -38,7 +38,7 @@ const usePageTracker = () => {
           responseData: error.response?.data,
           code: error.code,
         };
-      
+
       }
     };
 

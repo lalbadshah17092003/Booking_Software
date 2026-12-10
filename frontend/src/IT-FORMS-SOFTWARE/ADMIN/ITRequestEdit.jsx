@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./ITRequestDetails.css";
 
-const BASE_URL = "https://01-30225:1010";
+const BASE_URL = "https://apodashboard:5050";
 
 const ITRequestEdit = () => {
   const { id } = useParams();

@@ -31,7 +31,7 @@ function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true); // State to control sidebar visibility
   const [sessionExpired, setSessionExpired] = useState(false);
   const idleTimeoutRef = useRef(null);
-  const idleTimeLimit = 10 * 60 * 1000; 
+  const idleTimeLimit = 10 * 60 * 1000;
   const loggedInEmployeeId = sessionStorage.getItem("employeeId");
 
   useEffect(() => {
@@ -47,7 +47,7 @@ function Dashboard() {
 
     try {
       // Notify the backend to clear activeToken
-      await axios.post("https://01-30225:1010/logout", { employeeId });
+      await axios.post("https://apodashboard:5050/logout", { employeeId });
     } catch (err) {
       console.error("Error during backend logout:", err);
     } finally {
@@ -126,9 +126,9 @@ function Dashboard() {
           return <MyMeeting />;
         case "calendar":
           return <MyCalendar />;
-          case "chat":
-            return <Chat/>;
-           case "birthdaywishes":
+        case "chat":
+          return <Chat />;
+        case "birthdaywishes":
           return <Birthdaywishes employeeId={loggedInEmployeeId} />;
         default:
           return (
@@ -148,28 +148,28 @@ function Dashboard() {
         case "fulllist":
         case "reports":
         case "newsreports":
-          case "birthdayentry":
+        case "birthdayentry":
           // Handle different admin sections based on selected item
           // Accessible to both Admin and HR
           return selectedItem === "overalldashboard" ? (
             <OverallDashboard />
           ) : selectedItem === "approval" ? (
-             <Approval />
+            <Approval />
           ) : selectedItem === "reports" ? (
-              <Reports />
-          )  : selectedItem === "newsreports" ? (
-              <NewsBulletine/>
+            <Reports />
+          ) : selectedItem === "newsreports" ? (
+            <NewsBulletine />
           ) : selectedItem === "birthdayentry" ? (
-              <BirthdayEntry/>  
-          ) 
-          : (
-            <FullList />
-          );
+            <BirthdayEntry />
+          )
+            : (
+              <FullList />
+            );
 
         case "create":
         case "userlist":
         case "forgot":
-          case "createuserform":
+        case "createuserform":
           // Accessible to Admin and IT Admin only
           if (role === "Admin" || role === "IT Admin") {
             if (selectedItem === "create") return <CreateUser />;

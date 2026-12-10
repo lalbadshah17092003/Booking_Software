@@ -1,3 +1,4 @@
+// UserList.jsx
 import React, { useState, useEffect } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -20,22 +21,19 @@ const initialForm = {
 };
 
 const UserList = () => {
-  // State
   const [employees, setEmployees] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [modal, setModal] = useState(null); // 'create' | 'edit' | 'delete' | 'password' | null
+  const [modal, setModal] = useState(null);
   const [form, setForm] = useState(initialForm);
   const [editId, setEditId] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-
   const [processing, setProcessing] = useState(false);
 
-  // Fetch users
   useEffect(() => {
     fetchUsers();
   }, []);
@@ -53,7 +51,6 @@ const UserList = () => {
     }
   };
 
-  // Search and pagination
   const filtered = employees.filter(
     (e) =>
       e.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -65,7 +62,6 @@ const UserList = () => {
     page * rowsPerPage + rowsPerPage
   );
 
-  // Handlers
   const handleOpenModal = (type, user = null) => {
     setError("");
     setSuccess("");
@@ -106,21 +102,21 @@ const UserList = () => {
     setSuccess("");
   };
 
-  // Create user
   const handleCreate = async (e) => {
-    setProcessing(true);
     e.preventDefault();
+    setProcessing(true);
     setError("");
     setSuccess("");
     const validation = validateUserFields(form);
     if (validation) {
       setError(validation);
+      setProcessing(false);
       return;
     }
     try {
       await createUser({
         ...form,
-        createdBy: sessionStorage.getItem("employeeId"), // or however you store the admin's ID
+        createdBy: sessionStorage.getItem("employeeId"),
       });
       setSuccess("User created successfully!");
       fetchUsers();
@@ -132,17 +128,16 @@ const UserList = () => {
     }
   };
 
-  // Edit user
   const handleEdit = async (e) => {
-    setProcessing(true);
     e.preventDefault();
+    setProcessing(true);
     setError("");
     setSuccess("");
-    // Only validate password if provided
     if (form.password || form.confirmPassword) {
       const validation = validateUserFields(form);
       if (validation) {
         setError(validation);
+        setProcessing(false);
         return;
       }
     }
@@ -165,7 +160,6 @@ const UserList = () => {
     }
   };
 
-  // Delete user
   const handleDelete = async () => {
     setProcessing(true);
     setError("");
@@ -182,20 +176,21 @@ const UserList = () => {
     }
   };
 
-  // Change password
   const handleChangePassword = async (e) => {
-    setProcessing(true);
     e.preventDefault();
+    setProcessing(true);
     setError("");
     setSuccess("");
     if (!validatePassword(form.password)) {
       setError(
         "Password must be at least 8 characters, include a number, a letter, and a special character."
       );
+      setProcessing(false);
       return;
     }
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match.");
+      setProcessing(false);
       return;
     }
     try {
@@ -210,7 +205,6 @@ const UserList = () => {
     }
   };
 
-  // Export to Excel
   const handleExport = () => {
     try {
       const dataToExport = employees.map((employee) => ({
@@ -230,154 +224,183 @@ const UserList = () => {
     }
   };
 
-  // Pagination
   const handleChangePage = (newPage) => setPage(newPage);
   const handleChangeRowsPerPage = (e) => {
     setRowsPerPage(parseInt(e.target.value, 10));
     setPage(0);
   };
 
-  // UI
   return (
-    <div className="userlist-container">
+    <div className="um-container">
       {error && (
-        <div className="custom-error-message">
-          <span className="msg-icon" role="img" aria-label="Error">
-            ❌
-          </span>
-          <span>{error}</span>
+        <div className="um-alert um-alert--error">
+          <span className="um-alert__icon">❌</span>
+          <span className="um-alert__text">{error}</span>
         </div>
       )}
       {success && (
-        <div className="custom-success-message">
-          <span className="msg-icon" role="img" aria-label="Success">
-            ✅
-          </span>
-          <span>{success}</span>
+        <div className="um-alert um-alert--success">
+          <span className="um-alert__icon">✅</span>
+          <span className="um-alert__text">{success}</span>
         </div>
       )}
-      <div className="userlist-header glass-card">
-        <h1>
-          👥 User Management{" "}
-          <span className="user-count">({employees.length} users)</span>
-        </h1>
-        <div className="userlist-actions">
+
+      {/* SINGLE HEADER ROW */}
+      <div className="um-header um-glass-card">
+        <div className="um-header__left">
+          <h1 className="um-header__title">
+            <i className="fas fa-users um-header__icon"></i>
+            <span className="um-header__text">User Management</span>
+            <span className="um-header__count">({employees.length})</span>
+          </h1>
+        </div>
+        <div className="um-header__right">
+          <div className="um-search">
+            <i className="fas fa-search um-search__icon"></i>
+            <input
+              className="um-search__input"
+              type="text"
+              placeholder="Search by Name, ID or Role"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPage(0);
+              }}
+            />
+          </div>
           <button
-            className="animated-btn"
+            className="um-btn um-btn--create"
             onClick={() => handleOpenModal("create")}
+            title="Create User"
           >
-            + Create User
+            <i className="fas fa-plus um-btn__icon"></i>
+            <span className="um-btn__text">Create</span>
           </button>
-          <button className="animated-btn" onClick={handleExport}>
-            Export
+          <button
+            className="um-btn um-btn--export"
+            onClick={handleExport}
+            title="Export to Excel"
+          >
+            <i className="fas fa-file-export um-btn__icon"></i>
+            <span className="um-btn__text">Export</span>
           </button>
         </div>
-        <input
-          className="userlist-search"
-          type="text"
-          placeholder="Search by Name, ID or Role"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
       </div>
 
-      <div className="userlist-table glass-card">
+      {/* TABLE */}
+      <div className="um-table-card um-glass-card">
         {loading ? (
-          <div className="custom-loading-spinner" />
+          <div className="um-spinner"></div>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Employee ID</th>
-                <th>User Role</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginated.length > 0 ? (
-                paginated.map((user) => (
-                  <tr key={user._id}>
-                    <td>{user.name}</td>
-                    <td>{user.employeeId}</td>
-                    <td>{user.userRole}</td>
-                    <td>
-                      <button
-                        className="action-btn edit"
-                        onClick={() => handleOpenModal("edit", user)}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        className="action-btn password"
-                        onClick={() => handleOpenModal("password", user)}
-                      >
-                        Password
-                      </button>
-                      <button
-                        className="action-btn delete"
-                        onClick={() => handleOpenModal("delete", user)}
-                      >
-                        Delete
-                      </button>
+          <div className="um-table-wrapper">
+            <table className="um-table">
+              <thead className="um-table__head">
+                <tr>
+                  <th className="um-table__th">Name</th>
+                  <th className="um-table__th">Employee ID</th>
+                  <th className="um-table__th">User Role</th>
+                  <th className="um-table__th um-table__th--actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="um-table__body">
+                {paginated.length > 0 ? (
+                  paginated.map((user) => (
+                    <tr key={user._id} className="um-table__row">
+                      <td className="um-table__td um-table__td--name">{user.name}</td>
+                      <td className="um-table__td">{user.employeeId}</td>
+                      <td className="um-table__td">{user.userRole}</td>
+                      <td className="um-table__td um-table__td--actions">
+                        <button
+                          className="um-action um-action--edit"
+                          onClick={() => handleOpenModal("edit", user)}
+                          title="Edit User"
+                        >
+                          <i className="fas fa-edit um-action__icon"></i>
+                          <span className="um-action__text">Edit</span>
+                        </button>
+                        <button
+                          className="um-action um-action--password"
+                          onClick={() => handleOpenModal("password", user)}
+                          title="Change Password"
+                        >
+                          <i className="fas fa-key um-action__icon"></i>
+                          <span className="um-action__text">Password</span>
+                        </button>
+                        <button
+                          className="um-action um-action--delete"
+                          onClick={() => handleOpenModal("delete", user)}
+                          title="Delete User"
+                        >
+                          <i className="fas fa-trash-alt um-action__icon"></i>
+                          <span className="um-action__text">Delete</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4} className="um-table__empty">
+                      No results found.
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={4} className="empty-state">
-                    No results found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
-      {/* Pagination Controls */}
-      <div className="pagination-controls">
+      {/* PAGINATION */}
+      <div className="um-pagination">
         <button
+          className="um-pagination__btn"
           onClick={() => handleChangePage(Math.max(page - 1, 0))}
           disabled={page === 0}
+          title="Previous Page"
         >
-          &lt;
+          <i className="fas fa-chevron-left"></i>
         </button>
-        <span>
+        <span className="um-pagination__info">
           Page {page + 1} of {Math.ceil(filtered.length / rowsPerPage) || 1}
         </span>
         <button
+          className="um-pagination__btn"
           onClick={() =>
             handleChangePage(
               Math.min(page + 1, Math.ceil(filtered.length / rowsPerPage) - 1)
             )
           }
           disabled={page >= Math.ceil(filtered.length / rowsPerPage) - 1}
+          title="Next Page"
         >
-          &gt;
+          <i className="fas fa-chevron-right"></i>
         </button>
-        <select value={rowsPerPage} onChange={handleChangeRowsPerPage}>
-          <option value={5}>5</option>
-          <option value={10}>10</option>
-          <option value={25}>25</option>
+        <select
+          className="um-pagination__select"
+          value={rowsPerPage}
+          onChange={handleChangeRowsPerPage}
+        >
+          <option value={5}>5 / page</option>
+          <option value={10}>10 / page</option>
+          <option value={25}>25 / page</option>
         </select>
       </div>
 
-      {/* Modals */}
+      {/* MODALS */}
       {modal === "create" && (
-        <div className="custom-modal">
-        
-          <div className="glass-card">
+        <div className="um-modal" onClick={handleCloseModal}>
+          <div className="um-modal__card" onClick={(e) => e.stopPropagation()}>
             <button
-              className="close-btn"
+              className="um-modal__close"
               onClick={handleCloseModal}
               aria-label="Close"
             >
               ×
             </button>
-            <h2>Create User</h2>
-            <form onSubmit={handleCreate}>
+            <h2 className="um-modal__title">Create User</h2>
+            <form className="um-modal__form" onSubmit={handleCreate}>
               <input
+                className="um-modal__input"
                 type="text"
                 placeholder="Name"
                 value={form.name}
@@ -386,6 +409,7 @@ const UserList = () => {
                 autoFocus
               />
               <input
+                className="um-modal__input"
                 type="text"
                 placeholder="Employee ID (AP1234)"
                 value={form.employeeId}
@@ -398,6 +422,7 @@ const UserList = () => {
                 maxLength={6}
               />
               <select
+                className="um-modal__select"
                 value={form.userRole}
                 onChange={(e) => setForm({ ...form, userRole: e.target.value })}
                 required
@@ -408,6 +433,7 @@ const UserList = () => {
                 <option value="User">User</option>
               </select>
               <input
+                className="um-modal__input"
                 type="password"
                 placeholder="Password"
                 value={form.password}
@@ -415,6 +441,7 @@ const UserList = () => {
                 required
               />
               <input
+                className="um-modal__input"
                 type="password"
                 placeholder="Confirm Password"
                 value={form.confirmPassword}
@@ -423,11 +450,20 @@ const UserList = () => {
                 }
                 required
               />
-              <div className="modal-actions">
-                <button type="button" onClick={handleCloseModal}>
+              <div className="um-modal__actions">
+                <button
+                  className="um-modal__btn um-modal__btn--cancel"
+                  type="button"
+                  onClick={handleCloseModal}
+                >
                   Cancel
                 </button>
-                <button type="submit">Create</button>
+                <button
+                  className="um-modal__btn um-modal__btn--submit"
+                  type="submit"
+                >
+                  Create
+                </button>
               </div>
             </form>
           </div>
@@ -435,18 +471,19 @@ const UserList = () => {
       )}
 
       {modal === "edit" && (
-        <div className="custom-modal">
-          <div className="glass-card">
+        <div className="um-modal" onClick={handleCloseModal}>
+          <div className="um-modal__card" onClick={(e) => e.stopPropagation()}>
             <button
-              className="close-btn"
+              className="um-modal__close"
               onClick={handleCloseModal}
               aria-label="Close"
             >
               ×
             </button>
-            <h2>Edit User</h2>
-            <form onSubmit={handleEdit}>
+            <h2 className="um-modal__title">Edit User</h2>
+            <form className="um-modal__form" onSubmit={handleEdit}>
               <input
+                className="um-modal__input"
                 type="text"
                 placeholder="Name"
                 value={form.name}
@@ -455,6 +492,7 @@ const UserList = () => {
                 autoFocus
               />
               <input
+                className="um-modal__input"
                 type="text"
                 placeholder="Employee ID (AP1234)"
                 value={form.employeeId}
@@ -467,6 +505,7 @@ const UserList = () => {
                 maxLength={6}
               />
               <select
+                className="um-modal__select"
                 value={form.userRole}
                 onChange={(e) => setForm({ ...form, userRole: e.target.value })}
                 required
@@ -476,12 +515,20 @@ const UserList = () => {
                 <option value="Hr">HR</option>
                 <option value="User">User</option>
               </select>
-
-              <div className="modal-actions">
-                <button type="button" onClick={handleCloseModal}>
+              <div className="um-modal__actions">
+                <button
+                  className="um-modal__btn um-modal__btn--cancel"
+                  type="button"
+                  onClick={handleCloseModal}
+                >
                   Cancel
                 </button>
-                <button type="submit">Save</button>
+                <button
+                  className="um-modal__btn um-modal__btn--submit"
+                  type="submit"
+                >
+                  Save
+                </button>
               </div>
             </form>
           </div>
@@ -489,18 +536,19 @@ const UserList = () => {
       )}
 
       {modal === "password" && (
-        <div className="custom-modal">
-          <div className="glass-card">
+        <div className="um-modal" onClick={handleCloseModal}>
+          <div className="um-modal__card" onClick={(e) => e.stopPropagation()}>
             <button
-              className="close-btn"
+              className="um-modal__close"
               onClick={handleCloseModal}
               aria-label="Close"
             >
               ×
             </button>
-            <h2>Change Password</h2>
-            <form onSubmit={handleChangePassword}>
+            <h2 className="um-modal__title">Change Password</h2>
+            <form className="um-modal__form" onSubmit={handleChangePassword}>
               <input
+                className="um-modal__input"
                 type="password"
                 placeholder="New Password"
                 value={form.password}
@@ -508,6 +556,7 @@ const UserList = () => {
                 required
               />
               <input
+                className="um-modal__input"
                 type="password"
                 placeholder="Confirm Password"
                 value={form.confirmPassword}
@@ -516,45 +565,65 @@ const UserList = () => {
                 }
                 required
               />
-              <div className="modal-actions">
-                <button type="button" onClick={handleCloseModal}>
+              <div className="um-modal__actions">
+                <button
+                  className="um-modal__btn um-modal__btn--cancel"
+                  type="button"
+                  onClick={handleCloseModal}
+                >
                   Cancel
                 </button>
-                <button type="submit">Change</button>
+                <button
+                  className="um-modal__btn um-modal__btn--submit"
+                  type="submit"
+                >
+                  Change
+                </button>
               </div>
             </form>
           </div>
         </div>
       )}
 
-      {processing && (
-        <div className="fullscreen-overlay">
-          <div className="loader-content">
-            <div className="spinner"></div>
-            <p>Processing your request...</p>
-          </div>
-        </div>
-      )}
       {modal === "delete" && (
-        <div className="custom-modal">
-          <div className="glass-card">
+        <div className="um-modal" onClick={handleCloseModal}>
+          <div className="um-modal__card" onClick={(e) => e.stopPropagation()}>
             <button
-              className="close-btn"
+              className="um-modal__close"
               onClick={handleCloseModal}
               aria-label="Close"
             >
               ×
             </button>
-            <h2>Delete User</h2>
-            <p>Are you sure you want to delete this user?</p>
-            <div className="modal-actions">
-              <button type="button" onClick={handleCloseModal}>
+            <h2 className="um-modal__title">Delete User</h2>
+            <p className="um-modal__message">
+              Are you sure you want to delete this user?
+            </p>
+            <div className="um-modal__actions">
+              <button
+                className="um-modal__btn um-modal__btn--cancel"
+                type="button"
+                onClick={handleCloseModal}
+              >
                 Cancel
               </button>
-              <button type="button" className="delete" onClick={handleDelete}>
+              <button
+                className="um-modal__btn um-modal__btn--delete"
+                type="button"
+                onClick={handleDelete}
+              >
                 Delete
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {processing && (
+        <div className="um-overlay">
+          <div className="um-overlay__content">
+            <div className="um-overlay__spinner"></div>
+            <p className="um-overlay__text">Processing your request...</p>
           </div>
         </div>
       )}

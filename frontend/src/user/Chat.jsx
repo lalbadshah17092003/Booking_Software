@@ -7,8 +7,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function ChatPrivate({
-  apiBase = "https://01-30225:1010",
-  socketUrl = "https://01-30225:1010",
+  apiBase = "https://apodashboard:5050",
+  socketUrl = "https://apodashboard:5050",
 }) {
   const [token] = useState(() => sessionStorage.getItem("token") || "");
   const [myId] = useState(() => sessionStorage.getItem("employeeId") || "");
@@ -52,7 +52,7 @@ export default function ChatPrivate({
   // request permission for browser notifications
   useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission().catch(() => {});
+      Notification.requestPermission().catch(() => { });
     }
   }, []);
 
@@ -99,72 +99,72 @@ export default function ChatPrivate({
     });
 
     // new message - dedupe before appending
-socket.on("newMessage", (msg) => {
-  const { senderId, receiverId } = msg;
-  const isForMe = receiverId === myId || senderId === myId;
-  const involvesActive =
-    activeContact &&
-    (senderId === activeContact.employeeId ||
-      receiverId === activeContact.employeeId);
+    socket.on("newMessage", (msg) => {
+      const { senderId, receiverId } = msg;
+      const isForMe = receiverId === myId || senderId === myId;
+      const involvesActive =
+        activeContact &&
+        (senderId === activeContact.employeeId ||
+          receiverId === activeContact.employeeId);
 
-  if (!isForMe) return;
+      if (!isForMe) return;
 
-  const existsById = messages.some((m) => m._id && msg._id && m._id === msg._id);
-  if (existsById) return;
+      const existsById = messages.some((m) => m._id && msg._id && m._id === msg._id);
+      if (existsById) return;
 
-  const incomingTime = msg.createdAt
-    ? new Date(msg.createdAt).getTime()
-    : msg.timestamp
-    ? new Date(msg.timestamp).getTime()
-    : Date.now();
+      const incomingTime = msg.createdAt
+        ? new Date(msg.createdAt).getTime()
+        : msg.timestamp
+          ? new Date(msg.timestamp).getTime()
+          : Date.now();
 
-  const DUP_WINDOW_MS = 1010;
-  const dup = messages.find((m) => {
-    if (!m.message || !msg.message) return false;
-    if (m.senderId !== msg.senderId || m.receiverId !== msg.receiverId) return false;
-    if (m.message !== msg.message) return false;
-    const mTime = m.createdAt
-      ? new Date(m.createdAt).getTime()
-      : m.timestamp
-      ? new Date(m.timestamp).getTime()
-      : null;
-    if (!mTime) return false;
-    return Math.abs(mTime - incomingTime) <= DUP_WINDOW_MS;
-  });
-  if (dup) return;
+      const DUP_WINDOW_MS = 5050;
+      const dup = messages.find((m) => {
+        if (!m.message || !msg.message) return false;
+        if (m.senderId !== msg.senderId || m.receiverId !== msg.receiverId) return false;
+        if (m.message !== msg.message) return false;
+        const mTime = m.createdAt
+          ? new Date(m.createdAt).getTime()
+          : m.timestamp
+            ? new Date(m.timestamp).getTime()
+            : null;
+        if (!mTime) return false;
+        return Math.abs(mTime - incomingTime) <= DUP_WINDOW_MS;
+      });
+      if (dup) return;
 
-  // safe to append
-  setMessages((prev) => [...prev, msg]);
+      // safe to append
+      setMessages((prev) => [...prev, msg]);
 
-  // 🔹 Hybrid notifications
-  if (!involvesActive) {
-    // In-app toast
-    toast.info(`💬 New message from ${senderId}: ${msg.message}`, {
-      position: "top-right",
-      autoClose: 3000,
-      theme: "dark",
-    });
-
-    // Browser notification if tab is hidden
-    if (document.hidden && Notification.permission === "granted") {
-      try {
-        const notification = new Notification(`New message from ${senderId}`, {
-          body: msg.message,
-          icon: "/chat-icon.png",
+      // 🔹 Hybrid notifications
+      if (!involvesActive) {
+        // In-app toast
+        toast.info(`💬 New message from ${senderId}: ${msg.message}`, {
+          position: "top-right",
+          autoClose: 3000,
+          theme: "dark",
         });
 
-        // 🔹 Make notification clickable
-        notification.onclick = () => {
-          window.focus();
-          // redirect to that chat if route available
-          window.location.href = `/chat/${senderId}`;
-        };
-      } catch (e) {
-        console.error("Notification error:", e);
+        // Browser notification if tab is hidden
+        if (document.hidden && Notification.permission === "granted") {
+          try {
+            const notification = new Notification(`New message from ${senderId}`, {
+              body: msg.message,
+              icon: "/chat-icon.png",
+            });
+
+            // 🔹 Make notification clickable
+            notification.onclick = () => {
+              window.focus();
+              // redirect to that chat if route available
+              window.location.href = `/chat/${senderId}`;
+            };
+          } catch (e) {
+            console.error("Notification error:", e);
+          }
+        }
       }
-    }
-  }
-});
+    });
 
 
     // new message - dedupe before appending
@@ -186,7 +186,7 @@ socket.on("newMessage", (msg) => {
       // look for any existing message with same senderId, receiverId, same text,
       // and a createdAt/timestamp within 5 seconds
       const incomingTime = msg.createdAt ? new Date(msg.createdAt).getTime() : (msg.timestamp ? new Date(msg.timestamp).getTime() : Date.now());
-      const DUP_WINDOW_MS = 1010;
+      const DUP_WINDOW_MS = 5050;
       const dup = messages.find((m) => {
         if (!m.message || !msg.message) return false;
         if (m.senderId !== msg.senderId || m.receiverId !== msg.receiverId) return false;
@@ -207,7 +207,7 @@ socket.on("newMessage", (msg) => {
       if (document.hidden && Notification.permission === "granted") {
         try {
           new Notification(`New message from ${senderId}`, { body: msg.message });
-        } catch {}
+        } catch { }
       }
     });
 
@@ -321,7 +321,7 @@ socket.on("newMessage", (msg) => {
 
   return (
     <div className="chat-page">
-    
+
 
       {/* Sidebar */}
       <div className="chat-sidebar">
@@ -417,8 +417,8 @@ socket.on("newMessage", (msg) => {
           <div className="chat-center">Select a contact to start chatting</div>
         )}
       </div>
-        <ToastContainer />
+      <ToastContainer />
     </div>
-    
+
   );
 }

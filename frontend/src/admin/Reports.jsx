@@ -1,4 +1,4 @@
-import React, { useState, useEffect,useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import axios from "axios";
 import moment from "moment";
 import * as XLSX from "xlsx";
@@ -6,7 +6,7 @@ import { jsPDF } from "jspdf";
 import "jspdf-autotable";
 import "./Reports.css";
 
-const API_BASE = "https://01-30225:1010/api/booking"; // adjust if needed
+const API_BASE = "https://apodashboard:5050/api/booking"; // adjust if needed
 
 const Reports = () => {
   const [bookings, setBookings] = useState([]);
@@ -47,7 +47,7 @@ const Reports = () => {
     }
   };
 
-  
+
 
   // Filter bookings based on client-side filters (for other report types)
   const getFilteredBookings = () => {

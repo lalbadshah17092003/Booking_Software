@@ -28,7 +28,7 @@ import {
 import { ExpandMore, ExpandLess } from "@mui/icons-material";
 
 // ==================== CONSTANTS & CONFIG ====================
-const API_BASE = process.env.REACT_APP_API_BASE || "https://01-30225:1010";
+const API_BASE = process.env.REACT_APP_API_BASE || "https://apodashboard:5050";
 
 const DEPARTMENT_OPTIONS = [
   "Management", "QA - API", "QA - Compliance", "QA - Formulation",
@@ -260,15 +260,15 @@ const StatusDialogs = ({
 );
 
 // Employee Details Component
-const EmployeeDetails = ({ 
+const EmployeeDetails = ({
   employeeId, setEmployeeId, firstName, setFirstName, secondName, setSecondName,
   lastName, setLastName, department, setDepartment, designation, setDesignation,
-  detailsLocked, loading, errors, validateField 
+  detailsLocked, loading, errors, validateField
 }) => (
   <Card sx={{ mb: 3 }}>
     <CardContent>
       <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>Employee Details</Typography>
-      
+
       <TextField
         label="Employee ID"
         value={employeeId}
@@ -341,8 +341,8 @@ const RequestTypeSelector = ({ assetRequestType, setAssetRequestType }) => (
 );
 
 // Asset Card Component
-const AssetCard = ({ 
-  asset, selected, expanded, onSelect, onToggleExpand, 
+const AssetCard = ({
+  asset, selected, expanded, onSelect, onToggleExpand,
   assetRequestType, renderAssetFields, errors, assetDetails,
   desktopLaptopData, desktopLaptopType, onDesktopLaptopChange, onToggleDesktopLaptopExpand
 }) => {
@@ -409,7 +409,7 @@ const AssetDeactivationFields = ({ assetId, details, errors, onChange }) => (
 const TransferFields = ({ assetId, details, errors, onChange }) => (
   <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: "grey.50", border: "1px solid", borderColor: "divider" }}>
     <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, color: 'info.main' }}>Asset Transfer Details</Typography>
-    
+
     <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>Current User Details</Typography>
     <TextField label="Asset ID" value={details?.assetId || ""} onChange={(e) => onChange(assetId, "transfer", "assetId", e.target.value)} fullWidth required placeholder="Enter asset ID" size="small" sx={{ mb: 1.5 }} error={!!errors[`${assetId}_transfer_assetId`]} helperText={errors[`${assetId}_transfer_assetId`]} />
     <TextField label="Current User Name" value={details?.currentUserName || ""} onChange={(e) => onChange(assetId, "transfer", "currentUserName", e.target.value)} fullWidth required placeholder="Enter current user name" size="small" sx={{ mb: 1.5 }} error={!!errors[`${assetId}_transfer_currentUserName`]} helperText={errors[`${assetId}_transfer_currentUserName`]} />
@@ -418,11 +418,11 @@ const TransferFields = ({ assetId, details, errors, onChange }) => (
     <TextField label="Current User ID (Optional)" value={details?.currentUserId || ""} onChange={(e) => onChange(assetId, "transfer", "currentUserId", e.target.value)} fullWidth placeholder="Enter current user ID" size="small" sx={{ mb: 1.5 }} />
 
     <Divider sx={{ my: 2 }} />
-    
+
     <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600 }}>New User Details</Typography>
     <TextField label="New User Name" value={details?.newUserName || ""} onChange={(e) => onChange(assetId, "transfer", "newUserName", e.target.value)} fullWidth required placeholder="Enter new user name" size="small" sx={{ mb: 1.5 }} error={!!errors[`${assetId}_transfer_newUserName`]} helperText={errors[`${assetId}_transfer_newUserName`]} />
     <TextField label="New Employee Code" value={details?.newEmployeeCode || ""} onChange={(e) => onChange(assetId, "transfer", "newEmployeeCode", e.target.value)} fullWidth required placeholder="Enter new employee code" size="small" sx={{ mb: 1.5 }} error={!!errors[`${assetId}_transfer_newEmployeeCode`]} helperText={errors[`${assetId}_transfer_newEmployeeCode`]} />
-    
+
     <Typography variant="caption" sx={{ display: 'block', mb: 1, fontWeight: 600, mt: 1 }}>Transfer Reason</Typography>
     <TextField label="Remark" value={details?.remark || ""} onChange={(e) => onChange(assetId, "transfer", "remark", e.target.value)} fullWidth required multiline minRows={2} placeholder="Enter reason for transfer..." sx={{ mb: 1 }} error={!!errors[`${assetId}_transfer_remark`]} helperText={errors[`${assetId}_transfer_remark`] || "Explain in detail why transfer is needed"} />
   </Box>
@@ -431,7 +431,7 @@ const TransferFields = ({ assetId, details, errors, onChange }) => (
 const PendriveNewFields = ({ assetId, details, errors, onChange }) => (
   <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: "grey.50", border: "1px solid", borderColor: "divider" }}>
     <Typography variant="subtitle2" sx={{ mb: 2, fontWeight: 600, color: 'success.main' }}>Pendrive Allocation Details</Typography>
-    
+
     <FormGroup sx={{ mb: 2 }}>
       <FormControlLabel control={<Radio checked={details?.allocationType === "permanent"} onChange={() => { onChange(assetId, "new", "allocationType", "permanent"); onChange(assetId, "new", "startDate", ""); onChange(assetId, "new", "endDate", ""); onChange(assetId, "new", "returnDate", ""); }} value="permanent" />} label="Permanent Allocation" />
       <FormControlLabel control={<Radio checked={details?.allocationType === "temporary"} onChange={() => onChange(assetId, "new", "allocationType", "temporary")} value="temporary" />} label="Temporary Allocation" />
@@ -495,10 +495,10 @@ const EmailDeactivationForm = ({ emailDeactivation, errors, onChange }) => (
   </Box>
 );
 
-const JustificationAndRequester = ({ 
+const JustificationAndRequester = ({
   assetRequestType, justification, setJustification, errors, setErrors,
   requesterEmpId, setRequesterEmpId, requesterName, setRequesterName,
-  requesterEmail, setRequesterEmail, emailError, setEmailError 
+  requesterEmail, setRequesterEmail, emailError, setEmailError
 }) => {
   const handleRequesterEmailChange = (e) => {
     const value = e.target.value;
@@ -555,7 +555,7 @@ const JustificationAndRequester = ({
 };
 
 // HOD Selection Modal Component
-const HODSelectionModal = ({ 
+const HODSelectionModal = ({
   open, onClose, assetRequestType, hodEmployeeId, setHodEmployeeId, hodEmail, setHodEmail,
   hods, autoFillError, sendingEmail, onSubmit, firstName, secondName, lastName, employeeId,
   department, designation, selectedAssets, selectedDesktopLaptop, assetDetails,
@@ -607,7 +607,7 @@ const HODSelectionModal = ({
           ) : (
             <>
               <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>Selected Items:</Typography>
-              
+
               {/* Desktop */}
               {selectedDesktopLaptop.desktop && (
                 <Box key="desktop" sx={{ mb: 2, ml: 2 }}>
@@ -642,14 +642,14 @@ const HODSelectionModal = ({
                 return (
                   <Box key={assetId} sx={{ mb: 2, ml: 2 }}>
                     <Typography variant="body1" fontWeight="bold">• {asset?.label}</Typography>
-                    
+
                     {assetRequestType === "replacement" && (
                       <Box sx={{ ml: 3, mt: 0.5 }}>
                         <Typography variant="body2">Reason: {details?.replacement}</Typography>
                         {details?.oldAssetId && (<Typography variant="body2">Old Asset ID: {details.oldAssetId}</Typography>)}
                       </Box>
                     )}
-                    
+
                     {assetRequestType === "assetDeactivation" && details?.assetDeactivation && (
                       <Box sx={{ ml: 3, mt: 0.5 }}>
                         <Typography variant="body2">Asset ID: {details.assetDeactivation.assetId}</Typography>
@@ -658,22 +658,22 @@ const HODSelectionModal = ({
                         <Typography variant="body2">Remark: {details.assetDeactivation.remark}</Typography>
                       </Box>
                     )}
-                    
+
                     {assetRequestType === "transfer" && details?.transfer && (
                       <Box sx={{ ml: 3, mt: 0.5 }}>
                         <Typography variant="body2" fontWeight="medium">Current User:</Typography>
                         <Typography variant="body2">Asset ID: {details.transfer.assetId}</Typography>
                         <Typography variant="body2">Name: {details.transfer.currentUserName}</Typography>
                         <Typography variant="body2">Employee Code: {details.transfer.currentEmployeeCode}</Typography>
-                        
+
                         <Typography variant="body2" fontWeight="medium" sx={{ mt: 1 }}>New User:</Typography>
                         <Typography variant="body2">Name: {details.transfer.newUserName}</Typography>
                         <Typography variant="body2">Employee Code: {details.transfer.newEmployeeCode}</Typography>
-                        
+
                         <Typography variant="body2" sx={{ mt: 1 }}>Remark: {details.transfer.remark}</Typography>
                       </Box>
                     )}
-                    
+
                     {assetRequestType === "new" && assetId === "other" && (
                       <Box sx={{ ml: 3, mt: 0.5 }}>
                         {details?.brand && (<Typography variant="body2">Specifications: {details.brand}</Typography>)}
@@ -683,7 +683,7 @@ const HODSelectionModal = ({
                   </Box>
                 );
               })}
-              
+
               {assetRequestType !== "emailDeactivation" && (
                 <Box sx={{ mt: 2 }}>
                   <Typography variant="body2"><b>Justification:</b> {justification}</Typography>
@@ -708,7 +708,7 @@ const HODSelectionModal = ({
         <Box sx={{ mb: 2, p: 2, borderRadius: 2, bgcolor: "white", boxShadow: 1 }}>
           <Typography variant="h6" color="primary" gutterBottom>Select Department Head</Typography>
 
-          
+
 
           {hods.length === 0 ? (
             <Alert severity="warning">No department head found for <strong>{department}</strong>. Please verify your department selection or contact Admin.</Alert>
@@ -774,7 +774,7 @@ const RequestForm = () => {
   const [createdRequestId, setCreatedRequestId] = useState("");
   const [submitErrorMessage, setSubmitErrorMessage] = useState("");
   const [emailError, setEmailError] = useState(false);
-  
+
   // Modal state
   const [showHodModal, setShowHodModal] = useState(false);
   const [hodEmployeeId, setHodEmployeeId] = useState("");
@@ -869,12 +869,12 @@ const RequestForm = () => {
     IT_ASSET_TYPES.forEach(asset => {
       if (selectedAssets[asset.id]) {
         if ((assetRequestType === "new" && !asset.newEnabled) ||
-            (assetRequestType === "replacement" && !asset.replacementEnabled) ||
-            (assetRequestType === "assetDeactivation" && !asset.assetDeactivationEnabled) ||
-            (assetRequestType === "transfer" && !asset.transferEnabled)) {
+          (assetRequestType === "replacement" && !asset.replacementEnabled) ||
+          (assetRequestType === "assetDeactivation" && !asset.assetDeactivationEnabled) ||
+          (assetRequestType === "transfer" && !asset.transferEnabled)) {
           updatedSelectedAssets[asset.id] = false;
           hasChanges = true;
-          
+
           if (assetRequestType !== "assetDeactivation" && assetRequestType !== "transfer") {
             setAssetDetails((prev) => ({
               ...prev,
@@ -907,7 +907,7 @@ const RequestForm = () => {
   // Handlers
   const handleAssetSelection = (assetId, isChecked) => {
     const asset = IT_ASSET_TYPES.find(a => a.id === assetId);
-    
+
     // Check if this asset is enabled for current request type
     if (assetRequestType === "new" && !asset.newEnabled) {
       setSubmitErrorMessage(
@@ -1045,7 +1045,7 @@ const RequestForm = () => {
     // Check if any asset/desktop/laptop is selected
     const selectedAssetCount = Object.values(selectedAssets).filter(Boolean).length;
     const selectedDesktopLaptopCount = assetRequestType === "assetDeactivation" ? Object.values(selectedDesktopLaptop).filter(Boolean).length : 0;
-    
+
     if (assetRequestType !== "emailDeactivation" && selectedAssetCount === 0 && selectedDesktopLaptopCount === 0) {
       newErrors.itAssets = "Please select at least one asset, desktop, or laptop.";
       isValid = false;
@@ -1054,12 +1054,12 @@ const RequestForm = () => {
     // Validate based on request type
     if (assetRequestType === "new" && selectedAssets.pendrive) {
       const pendriveDetails = assetDetails.pendrive;
-      
+
       if (!pendriveDetails?.allocationType) {
         newErrors.pendrive_allocationType = "Please select allocation type for Pendrive.";
         isValid = false;
       }
-      
+
       if (pendriveDetails?.allocationType === "temporary") {
         if (!pendriveDetails?.startDate) {
           newErrors.pendrive_startDate = "Start date is required for temporary allocation.";
@@ -1069,7 +1069,7 @@ const RequestForm = () => {
           newErrors.pendrive_endDate = "End date is required for temporary allocation.";
           isValid = false;
         }
-        
+
         if (pendriveDetails?.startDate && pendriveDetails?.endDate) {
           const start = new Date(pendriveDetails.startDate);
           const end = new Date(pendriveDetails.endDate);
@@ -1105,7 +1105,7 @@ const RequestForm = () => {
           }
         }
       }
-      
+
       // Validate desktop and laptop
       if (selectedDesktopLaptop.desktop) {
         const desktop = desktopLaptopDeactivation.desktop;
@@ -1129,7 +1129,7 @@ const RequestForm = () => {
           isValid = false;
         }
       }
-      
+
       if (selectedDesktopLaptop.laptop) {
         const laptop = desktopLaptopDeactivation.laptop;
         if (!laptop?.assetId?.trim()) {
@@ -1457,8 +1457,8 @@ const RequestForm = () => {
       setSubmitStatus("error");
       setSubmitErrorMessage(
         error?.response?.data?.message ||
-          error?.response?.statusText ||
-          "Submission failed. Please try again."
+        error?.response?.statusText ||
+        "Submission failed. Please try again."
       );
       setShowError(true);
 
@@ -1470,52 +1470,52 @@ const RequestForm = () => {
   // Render asset fields based on request type
   const renderAssetFields = (asset, selected, expanded) => {
     const assetId = asset.id;
-    
+
     if (assetRequestType === "assetDeactivation") {
       return (
         <Collapse in={selected && expanded}>
-          <AssetDeactivationFields 
-            assetId={assetId} 
-            details={assetDetails[assetId]?.assetDeactivation} 
-            errors={errors} 
-            onChange={handleAssetDetailsChange} 
+          <AssetDeactivationFields
+            assetId={assetId}
+            details={assetDetails[assetId]?.assetDeactivation}
+            errors={errors}
+            onChange={handleAssetDetailsChange}
           />
         </Collapse>
       );
     } else if (assetRequestType === "transfer") {
       return (
         <Collapse in={selected && expanded}>
-          <TransferFields 
-            assetId={assetId} 
-            details={assetDetails[assetId]?.transfer} 
-            errors={errors} 
-            onChange={handleAssetDetailsChange} 
+          <TransferFields
+            assetId={assetId}
+            details={assetDetails[assetId]?.transfer}
+            errors={errors}
+            onChange={handleAssetDetailsChange}
           />
         </Collapse>
       );
     } else if (assetRequestType === "new" && assetId === "pendrive") {
       return (
         <Collapse in={selected && expanded}>
-          <PendriveNewFields 
-            assetId={assetId} 
-            details={assetDetails[assetId]} 
-            errors={errors} 
-            onChange={handleAssetDetailsChange} 
+          <PendriveNewFields
+            assetId={assetId}
+            details={assetDetails[assetId]}
+            errors={errors}
+            onChange={handleAssetDetailsChange}
           />
         </Collapse>
       );
     } else if (assetRequestType === "new" && asset.id === "other") {
       return (
         <Collapse in={selected && expanded}>
-          <OtherNewFields 
-            assetId={assetId} 
-            details={assetDetails[assetId]} 
-            onChange={handleAssetDetailsChange} 
+          <OtherNewFields
+            assetId={assetId}
+            details={assetDetails[assetId]}
+            onChange={handleAssetDetailsChange}
           />
         </Collapse>
       );
     }
-    
+
     return null;
   };
 
@@ -1535,7 +1535,7 @@ const RequestForm = () => {
 
         <form onSubmit={handleSubmit} noValidate>
           {/* Employee Details */}
-          <EmployeeDetails 
+          <EmployeeDetails
             employeeId={employeeId} setEmployeeId={setEmployeeId}
             firstName={firstName} setFirstName={setFirstName}
             secondName={secondName} setSecondName={setSecondName}
@@ -1552,9 +1552,9 @@ const RequestForm = () => {
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>IT Assets Request</Typography>
 
               {/* Request Type */}
-              <RequestTypeSelector 
-                assetRequestType={assetRequestType} 
-                setAssetRequestType={setAssetRequestType} 
+              <RequestTypeSelector
+                assetRequestType={assetRequestType}
+                setAssetRequestType={setAssetRequestType}
               />
 
               {/* Asset Selection - Only show for request types that require assets */}
@@ -1565,7 +1565,7 @@ const RequestForm = () => {
                   <Grid container spacing={2}>
                     {/* Desktop - Only for Asset Deactivation */}
                     {assetRequestType === "assetDeactivation" && (
-                      <AssetCard 
+                      <AssetCard
                         asset={{ label: "Desktop" }}
                         selected={selectedDesktopLaptop.desktop}
                         expanded={expandedDesktopLaptop.desktop}
@@ -1580,7 +1580,7 @@ const RequestForm = () => {
 
                     {/* Laptop - Only for Asset Deactivation */}
                     {assetRequestType === "assetDeactivation" && (
-                      <AssetCard 
+                      <AssetCard
                         asset={{ label: "Laptop" }}
                         selected={selectedDesktopLaptop.laptop}
                         expanded={expandedDesktopLaptop.laptop}
@@ -1595,7 +1595,7 @@ const RequestForm = () => {
 
                     {/* Monitor - Only for Replacement, Asset Deactivation, Transfer */}
                     {(assetRequestType === "replacement" || assetRequestType === "assetDeactivation" || assetRequestType === "transfer") && (
-                      <AssetCard 
+                      <AssetCard
                         asset={IT_ASSET_TYPES.find(a => a.id === "monitor")}
                         selected={selectedAssets.monitor}
                         expanded={expandedAssets.monitor}
@@ -1610,7 +1610,7 @@ const RequestForm = () => {
 
                     {/* CPU - Only for Replacement, Asset Deactivation, Transfer */}
                     {(assetRequestType === "replacement" || assetRequestType === "assetDeactivation" || assetRequestType === "transfer") && (
-                      <AssetCard 
+                      <AssetCard
                         asset={IT_ASSET_TYPES.find(a => a.id === "cpu")}
                         selected={selectedAssets.cpu}
                         expanded={expandedAssets.cpu}
@@ -1624,7 +1624,7 @@ const RequestForm = () => {
                     )}
 
                     {/* Keyboard - Available for all request types that require assets */}
-                    <AssetCard 
+                    <AssetCard
                       asset={IT_ASSET_TYPES.find(a => a.id === "keyboard")}
                       selected={selectedAssets.keyboard}
                       expanded={expandedAssets.keyboard}
@@ -1637,7 +1637,7 @@ const RequestForm = () => {
                     />
 
                     {/* Mouse - Available for all request types that require assets */}
-                    <AssetCard 
+                    <AssetCard
                       asset={IT_ASSET_TYPES.find(a => a.id === "mouse")}
                       selected={selectedAssets.mouse}
                       expanded={expandedAssets.mouse}
@@ -1650,7 +1650,7 @@ const RequestForm = () => {
                     />
 
                     {/* Telephone - Available for all request types that require assets */}
-                    <AssetCard 
+                    <AssetCard
                       asset={IT_ASSET_TYPES.find(a => a.id === "telephone")}
                       selected={selectedAssets.telephone}
                       expanded={expandedAssets.telephone}
@@ -1663,7 +1663,7 @@ const RequestForm = () => {
                     />
 
                     {/* Pendrive - Available for all request types that require assets */}
-                    <AssetCard 
+                    <AssetCard
                       asset={IT_ASSET_TYPES.find(a => a.id === "pendrive")}
                       selected={selectedAssets.pendrive}
                       expanded={expandedAssets.pendrive}
@@ -1676,7 +1676,7 @@ const RequestForm = () => {
                     />
 
                     {/* Other Assets - Available for all request types that require assets */}
-                    <AssetCard 
+                    <AssetCard
                       asset={IT_ASSET_TYPES.find(a => a.id === "other")}
                       selected={selectedAssets.other}
                       expanded={expandedAssets.other}
@@ -1699,7 +1699,7 @@ const RequestForm = () => {
 
               {/* Email Deactivation Form */}
               {assetRequestType === "emailDeactivation" && (
-                <EmailDeactivationForm 
+                <EmailDeactivationForm
                   emailDeactivation={emailDeactivation}
                   errors={errors}
                   onChange={handleEmailDeactivationChange}
@@ -1709,7 +1709,7 @@ const RequestForm = () => {
           </Card>
 
           {/* Justification and Requester Details */}
-          <JustificationAndRequester 
+          <JustificationAndRequester
             assetRequestType={assetRequestType}
             justification={justification} setJustification={setJustification}
             errors={errors} setErrors={setErrors}
@@ -1729,7 +1729,7 @@ const RequestForm = () => {
       </Paper>
 
       {/* Review & HOD Selection Modal */}
-      <HODSelectionModal 
+      <HODSelectionModal
         open={showHodModal}
         onClose={() => setShowHodModal(false)}
         assetRequestType={assetRequestType}

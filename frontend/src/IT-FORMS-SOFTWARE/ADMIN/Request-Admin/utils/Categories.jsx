@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 
-const API_BASE = "https://01-30225:1010";
+const API_BASE = "https://apodashboard:5050";
 
 /* ---------- inline style helpers ---------- */
 const S = {

@@ -56,7 +56,7 @@ const ApproverHistoryPage = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return;
     try {
-      const res = await axios.get(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await axios.get(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setAuditLogs((prev) => ({ ...prev, [id]: res.data }));
@@ -137,7 +137,7 @@ const ApproverHistoryPage = () => {
               className="AH-search-input"
             />
             {employeeId && (
-              <button 
+              <button
                 className="AH-search-clear"
                 onClick={() => setEmployeeId("")}
                 aria-label="Clear search"
@@ -215,7 +215,7 @@ const ApproverHistoryPage = () => {
           <div className="AH-filters-section">
             <div className="AH-filters-header">
               <h3 className="AH-filters-title">Filter Results</h3>
-              <button 
+              <button
                 className="AH-reset-filters"
                 onClick={() => setFilters({ department: "All", status: "All", type: "All" })}
               >
@@ -377,7 +377,7 @@ const ApproverHistoryPage = () => {
                         <td className="AH-table-td AH-td-date">
                           <div className="AH-date-container">
                             <div className="AH-date">{new Date(item.approvedAt).toLocaleDateString()}</div>
-                            <div className="AH-time">{new Date(item.approvedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div className="AH-time">{new Date(item.approvedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                           </div>
                         </td>
                       </tr>
@@ -424,7 +424,7 @@ const ApproverHistoryPage = () => {
           <div className="AH-initial-icon">📊</div>
           <h3 className="AH-initial-title">Approver History Search</h3>
           <p className="AH-initial-message">
-            Enter an approver's Employee ID to view their approval history, 
+            Enter an approver's Employee ID to view their approval history,
             including Annexure-1 and Annexure-2 approvals.
           </p>
           <div className="AH-tips">
@@ -466,9 +466,9 @@ const ApproverHistoryPage = () => {
                   {auditLogs[auditReqId].map((log, index) => (
                     <div key={index} className="AH-audit-item">
                       <div className="AH-audit-icon">
-                        {log.action === 'Approved' ? '✅' : 
-                         log.action === 'Rejected' ? '❌' : 
-                         log.action === 'Pending' ? '⏳' : '📝'}
+                        {log.action === 'Approved' ? '✅' :
+                          log.action === 'Rejected' ? '❌' :
+                            log.action === 'Pending' ? '⏳' : '📝'}
                       </div>
                       <div className="AH-audit-content">
                         <div className="AH-audit-header">
@@ -497,7 +497,7 @@ const ApproverHistoryPage = () => {
               )}
             </div>
             <div className="AH-modal-footer">
-              <button 
+              <button
                 className="AH-modal-button"
                 onClick={() => setShowAuditModal(false)}
               >

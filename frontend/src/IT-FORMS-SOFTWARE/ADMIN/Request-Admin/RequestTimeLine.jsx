@@ -7,7 +7,7 @@ import "./RequestTimeLine.css";
 import logo from "../../../styles/apologo.png"; // adjust path if needed
 import ApproverHistoryPage from "./api/ApproverHistoryPage";
 import Timeline from "../../PENDING/Timeline";
-const API_BASE = "https://01-30225:1010";
+const API_BASE = "https://apodashboard:5050";
 const AuditLogPage = () => {
   const token = sessionStorage.getItem("token");
   const [requests, setRequests] = useState([]);
@@ -62,8 +62,7 @@ const AuditLogPage = () => {
     return String(val);
   };
   const formatFolder = (f) =>
-    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${
-      f.write ? "✔" : "✖"
+    `${f.name || "Unnamed"} (Read ${f.read ? "✔" : "✖"}, Write ${f.write ? "✔" : "✖"
     })`;
 
   // fetch all requests
@@ -126,7 +125,7 @@ const AuditLogPage = () => {
   const loadAuditLogs = async (id) => {
     if (auditLogs[id]) return; // prevent duplicate fetch
     try {
-      const res = await fetch(`https://01-30225:1010/api/audit/${id}`, {
+      const res = await fetch(`https://apodashboard:5050/api/audit/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch audit logs");
@@ -190,7 +189,7 @@ const AuditLogPage = () => {
       const logoHeight = 20;
       const centerX = PAGE_WIDTH / 2 - logoWidth / 2;
       doc.addImage(COMPANY_LOGO, "PNG", centerX, 6, logoWidth, logoHeight);
-    } catch {}
+    } catch { }
 
     // --------- Title Box with Margins ---------
     const titleMarginTop = 4; // space above title box
@@ -569,8 +568,7 @@ const AuditLogPage = () => {
     if (req.__type === "asset") generateAnnexureII(doc, req, logs);
     else generateAnnexureI(doc, req, logs);
     doc.save(
-      `${req.__type === "asset" ? "AssetRequest" : "AccessRequest"}_${
-        req.employeeId || req._id
+      `${req.__type === "asset" ? "AssetRequest" : "AccessRequest"}_${req.employeeId || req._id
       }.pdf`
     );
   };
@@ -675,94 +673,94 @@ const AuditLogPage = () => {
                     </p>
                   </div>
 
-                    {/* Justification Section */}
-              {req.justification && (
-                <div className="phr-justification-panel glass-panel">
-                  <h4>Justification :</h4>
-                  <p>{req.justification}</p>
-                </div>
-              )}
+                  {/* Justification Section */}
+                  {req.justification && (
+                    <div className="phr-justification-panel glass-panel">
+                      <h4>Justification :</h4>
+                      <p>{req.justification}</p>
+                    </div>
+                  )}
                   {/* Panels */}
                   {/* Panels */}
-              <div className="phr-panels-row">
-                {/* ================= ACCESS REQUESTS ================= */}
-                <div className="phr-access-requests glass-panel">
-                  <h4>Access Requests</h4>
+                  <div className="phr-panels-row">
+                    {/* ================= ACCESS REQUESTS ================= */}
+                    <div className="phr-access-requests glass-panel">
+                      <h4>Access Requests</h4>
 
-                  {req.windowId || req.internetId || req.emailId ? (
-                    <table className="access-table">
-                      <tbody>
-                        {req.windowId && (
-                          <tr>
-                            <td>Windows Access</td>
-                            <td>✔</td>
-                          </tr>
-                        )}
+                      {req.windowId || req.internetId || req.emailId ? (
+                        <table className="access-table">
+                          <tbody>
+                            {req.windowId && (
+                              <tr>
+                                <td>Windows Access</td>
+                                <td>✔</td>
+                              </tr>
+                            )}
 
-                        {req.internetId && (
-                          <tr>
-                            <td>Internet Access</td>
-                            <td>✔</td>
-                          </tr>
-                        )}
+                            {req.internetId && (
+                              <tr>
+                                <td>Internet Access</td>
+                                <td>✔</td>
+                              </tr>
+                            )}
 
-                        {req.emailId && (
-                          <>
+                            {req.emailId && (
+                              <>
+                                <tr>
+                                  <td>Email Access</td>
+                                  <td>✔</td>
+                                </tr>
+
+                                {req.internalAccess && (
+                                  <tr className="sub-row">
+                                    <td>— Internal Domain Access</td>
+                                    <td>✔</td>
+                                  </tr>
+                                )}
+
+                                {req.otherDomainAccess && (
+                                  <tr className="sub-row">
+                                    <td>— Outside Mail Access</td>
+                                    <td>✔</td>
+                                  </tr>
+                                )}
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <div className="no-data">No access request selected</div>
+                      )}
+                    </div>
+
+                    {/* ================= FOLDER ACCESS ================= */}
+                    <div className="phr-folder-section glass-panel">
+                      <h4>Folders</h4>
+
+                      {req.folders?.length > 0 ? (
+                        <table className="access-table">
+                          <thead>
                             <tr>
-                              <td>Email Access</td>
-                              <td>✔</td>
+                              <th>Name</th>
+                              <th>Read</th>
+                              <th>Write</th>
                             </tr>
-
-                            {req.internalAccess && (
-                              <tr className="sub-row">
-                                <td>— Internal Domain Access</td>
-                                <td>✔</td>
+                          </thead>
+                          <tbody>
+                            {req.folders.map((f, i) => (
+                              <tr key={i}>
+                                <td>{f.name}</td>
+                                <td>{f.read ? "✔" : "✖"}</td>
+                                <td>{f.write ? "✔" : "✖"}</td>
                               </tr>
-                            )}
-
-                            {req.otherDomainAccess && (
-                              <tr className="sub-row">
-                                <td>— Outside Mail Access</td>
-                                <td>✔</td>
-                              </tr>
-                            )}
-                          </>
-                        )}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <div className="no-data">No access request selected</div>
-                  )}
-                </div>
-
-                {/* ================= FOLDER ACCESS ================= */}
-                <div className="phr-folder-section glass-panel">
-                  <h4>Folders</h4>
-
-                  {req.folders?.length > 0 ? (
-                    <table className="access-table">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>Read</th>
-                          <th>Write</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {req.folders.map((f, i) => (
-                          <tr key={i}>
-                            <td>{f.name}</td>
-                            <td>{f.read ? "✔" : "✖"}</td>
-                            <td>{f.write ? "✔" : "✖"}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ) : (
-                    <div className="no-data">No folder access requested</div>
-                  )}
-                </div>
-              </div>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <div className="no-data">No folder access requested</div>
+                      )}
+                    </div>
+                  </div>
 
                   <div className="phr-request-actions">
                     <button
@@ -863,14 +861,14 @@ const AuditLogPage = () => {
                       Submitted: {new Date(req.submittedAt).toLocaleString()}
                     </p>
                   </div>
-                  
-                   {/* Justification Section */}
-              {req.justification && (
-                <div className="phr-justification-panel glass-panel">
-                  <h4>Justification :</h4>
-                  <p>{req.justification}</p>
-                </div>
-              )}
+
+                  {/* Justification Section */}
+                  {req.justification && (
+                    <div className="phr-justification-panel glass-panel">
+                      <h4>Justification :</h4>
+                      <p>{req.justification}</p>
+                    </div>
+                  )}
 
                   <div className="phr-access-panel glass-panel">
                     <h4>Asset Requests</h4>
@@ -901,7 +899,7 @@ const AuditLogPage = () => {
                   <div className="phr-request-actions">
                     {/* Left group: Modify + Audit */}
                     <div className="phr-action-group">
-                    
+
                       <button
                         className="phr-timeline-btn"
                         onClick={() =>
@@ -957,232 +955,232 @@ const AuditLogPage = () => {
           </div>
         )}
 
-        
-      {showAuditModal && auditReqId && (
-        <div
-          className="phr-modal-overlay"
-          onClick={() => setShowAuditModal(false)}
-        >
+
+        {showAuditModal && auditReqId && (
           <div
-            className="phr-modal glass-modal audit-modal"
-            onClick={(e) => e.stopPropagation()}
+            className="phr-modal-overlay"
+            onClick={() => setShowAuditModal(false)}
           >
-            {/* Header */}
-            <div className="audit-header">
-              <h3>📜 Check Status</h3>
-              <button
-                className="audit-close"
-                onClick={() => setShowAuditModal(false)}
-              >
-                ✖
-              </button>
-            </div>
-            {/* Content */}
-            <div className="audit-content">
-              {auditLogs[auditReqId] ? (
-                <ul className="audit-timeline">
-                  {auditLogs[auditReqId].map((log, i) => {
-                    let parsedRemarks = null;
-                    try {
-                      parsedRemarks = JSON.parse(log.remarks);
-                    } catch {
-                      parsedRemarks = null;
-                    }
+            <div
+              className="phr-modal glass-modal audit-modal"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="audit-header">
+                <h3>📜 Check Status</h3>
+                <button
+                  className="audit-close"
+                  onClick={() => setShowAuditModal(false)}
+                >
+                  ✖
+                </button>
+              </div>
+              {/* Content */}
+              <div className="audit-content">
+                {auditLogs[auditReqId] ? (
+                  <ul className="audit-timeline">
+                    {auditLogs[auditReqId].map((log, i) => {
+                      let parsedRemarks = null;
+                      try {
+                        parsedRemarks = JSON.parse(log.remarks);
+                      } catch {
+                        parsedRemarks = null;
+                      }
 
-                    return (
-                      <li key={i} className="audit-item">
-                        <div className="audit-dot" />
-                        <div className="audit-details">
-                          <p className="audit-action">
-                            <b>{log.action}</b> —{" "}
-                            {new Date(log.createdAt)
-                              .toLocaleString("en-GB", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                second: "2-digit",
-                                hour12: false,
-                              })
-                              .replace(/\//g, "-")}
-                          </p>
-                          <p className="audit-meta">
-                            by {log.approverName}-{log.approverEmployeeId} (
-                            {log.approverRole})
-                          </p>
+                      return (
+                        <li key={i} className="audit-item">
+                          <div className="audit-dot" />
+                          <div className="audit-details">
+                            <p className="audit-action">
+                              <b>{log.action}</b> —{" "}
+                              {new Date(log.createdAt)
+                                .toLocaleString("en-GB", {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                  second: "2-digit",
+                                  hour12: false,
+                                })
+                                .replace(/\//g, "-")}
+                            </p>
+                            <p className="audit-meta">
+                              by {log.approverName}-{log.approverEmployeeId} (
+                              {log.approverRole})
+                            </p>
 
-                          {/* Human-readable changes */}
-                          {parsedRemarks &&
-                          parsedRemarks.old &&
-                          parsedRemarks.new ? (
-                            <div className="audit-changes">
-                              {Object.keys(parsedRemarks.new).map(
-                                (rawField) => {
-                                  const field = normalizeKey(rawField);
-                                  const oldVal = parsedRemarks.old[rawField];
-                                  const newVal = parsedRemarks.new[rawField];
-                                  const label = fieldLabels[field] || field;
+                            {/* Human-readable changes */}
+                            {parsedRemarks &&
+                              parsedRemarks.old &&
+                              parsedRemarks.new ? (
+                              <div className="audit-changes">
+                                {Object.keys(parsedRemarks.new).map(
+                                  (rawField) => {
+                                    const field = normalizeKey(rawField);
+                                    const oldVal = parsedRemarks.old[rawField];
+                                    const newVal = parsedRemarks.new[rawField];
+                                    const label = fieldLabels[field] || field;
 
-                                  // Improved folder handling
-                                  if (field === "folders") {
-                                    const oldFolders = oldVal || [];
-                                    const newFolders = newVal || [];
+                                    // Improved folder handling
+                                    if (field === "folders") {
+                                      const oldFolders = oldVal || [];
+                                      const newFolders = newVal || [];
 
-                                    const added = newFolders.filter(
-                                      (nf) =>
-                                        !oldFolders.some(
+                                      const added = newFolders.filter(
+                                        (nf) =>
+                                          !oldFolders.some(
+                                            (of) => of.name === nf.name
+                                          )
+                                      );
+                                      const removed = oldFolders.filter(
+                                        (of) =>
+                                          !newFolders.some(
+                                            (nf) => nf.name === of.name
+                                          )
+                                      );
+                                      const modified = newFolders.filter((nf) => {
+                                        const of = oldFolders.find(
                                           (of) => of.name === nf.name
-                                        )
-                                    );
-                                    const removed = oldFolders.filter(
-                                      (of) =>
-                                        !newFolders.some(
-                                          (nf) => nf.name === of.name
-                                        )
-                                    );
-                                    const modified = newFolders.filter((nf) => {
-                                      const of = oldFolders.find(
-                                        (of) => of.name === nf.name
-                                      );
+                                        );
+                                        return (
+                                          of &&
+                                          (of.read !== nf.read ||
+                                            of.write !== nf.write)
+                                        );
+                                      });
+
                                       return (
-                                        of &&
-                                        (of.read !== nf.read ||
-                                          of.write !== nf.write)
+                                        <div
+                                          key={field}
+                                          className="audit-folder-changes"
+                                        >
+                                          {added.length > 0 && (
+                                            <p>
+                                              📂 <b>Added Folders:</b>{" "}
+                                              {added
+                                                .map((f) => formatFolder(f))
+                                                .join(", ")}
+                                            </p>
+                                          )}
+                                          {removed.length > 0 && (
+                                            <p>
+                                              🗑 <b>Removed Folders:</b>{" "}
+                                              {removed
+                                                .map((f) => formatFolder(f))
+                                                .join(", ")}
+                                            </p>
+                                          )}
+                                          {modified.length > 0 && (
+                                            <p>
+                                              ✏️ <b>Updated Folders:</b>
+                                              {modified.map((f) => {
+                                                const of = oldFolders.find(
+                                                  (of) => of.name === f.name
+                                                );
+                                                return (
+                                                  <span key={f.name}>
+                                                    {" "}
+                                                    {formatFolder(of)} ➝{" "}
+                                                    {formatFolder(f)}
+                                                  </span>
+                                                );
+                                              })}
+                                            </p>
+                                          )}
+                                        </div>
                                       );
-                                    });
+                                    }
 
+                                    // Credential/permissions assignment improvements
+                                    if (
+                                      field === "credentials" ||
+                                      field === "permissions"
+                                    ) {
+                                      const oldCreds = oldVal || [];
+                                      const newCreds = newVal || [];
+
+                                      const assigned = newCreds.filter(
+                                        (nc) =>
+                                          !oldCreds.some(
+                                            (oc) => oc.user === nc.user
+                                          )
+                                      );
+                                      const revoked = oldCreds.filter(
+                                        (oc) =>
+                                          !newCreds.some(
+                                            (nc) => nc.user === oc.user
+                                          )
+                                      );
+
+                                      return (
+                                        <div
+                                          key={field}
+                                          className="audit-credentials"
+                                        >
+                                          {assigned.length > 0 && (
+                                            <p>
+                                              🔑 <b>Credentials Assigned:</b>{" "}
+                                              {assigned
+                                                .map(
+                                                  (c) => `${c.user} (${c.role})`
+                                                )
+                                                .join(", ")}
+                                            </p>
+                                          )}
+                                          {revoked.length > 0 && (
+                                            <p>
+                                              ❌ <b>Credentials Revoked:</b>{" "}
+                                              {revoked
+                                                .map(
+                                                  (c) => `${c.user} (${c.role})`
+                                                )
+                                                .join(", ")}
+                                            </p>
+                                          )}
+                                        </div>
+                                      );
+                                    }
+
+                                    // Handle all other fields
                                     return (
-                                      <div
-                                        key={field}
-                                        className="audit-folder-changes"
-                                      >
-                                        {added.length > 0 && (
-                                          <p>
-                                            📂 <b>Added Folders:</b>{" "}
-                                            {added
-                                              .map((f) => formatFolder(f))
-                                              .join(", ")}
-                                          </p>
-                                        )}
-                                        {removed.length > 0 && (
-                                          <p>
-                                            🗑 <b>Removed Folders:</b>{" "}
-                                            {removed
-                                              .map((f) => formatFolder(f))
-                                              .join(", ")}
-                                          </p>
-                                        )}
-                                        {modified.length > 0 && (
-                                          <p>
-                                            ✏️ <b>Updated Folders:</b>
-                                            {modified.map((f) => {
-                                              const of = oldFolders.find(
-                                                (of) => of.name === f.name
-                                              );
-                                              return (
-                                                <span key={f.name}>
-                                                  {" "}
-                                                  {formatFolder(of)} ➝{" "}
-                                                  {formatFolder(f)}
-                                                </span>
-                                              );
-                                            })}
-                                          </p>
-                                        )}
-                                      </div>
+                                      <p key={field}>
+                                        {label} changed from{" "}
+                                        <b>{formatValue(oldVal)}</b> ➝{" "}
+                                        <b>{formatValue(newVal)}</b>
+                                      </p>
                                     );
                                   }
-
-                                  // Credential/permissions assignment improvements
-                                  if (
-                                    field === "credentials" ||
-                                    field === "permissions"
-                                  ) {
-                                    const oldCreds = oldVal || [];
-                                    const newCreds = newVal || [];
-
-                                    const assigned = newCreds.filter(
-                                      (nc) =>
-                                        !oldCreds.some(
-                                          (oc) => oc.user === nc.user
-                                        )
-                                    );
-                                    const revoked = oldCreds.filter(
-                                      (oc) =>
-                                        !newCreds.some(
-                                          (nc) => nc.user === oc.user
-                                        )
-                                    );
-
-                                    return (
-                                      <div
-                                        key={field}
-                                        className="audit-credentials"
-                                      >
-                                        {assigned.length > 0 && (
-                                          <p>
-                                            🔑 <b>Credentials Assigned:</b>{" "}
-                                            {assigned
-                                              .map(
-                                                (c) => `${c.user} (${c.role})`
-                                              )
-                                              .join(", ")}
-                                          </p>
-                                        )}
-                                        {revoked.length > 0 && (
-                                          <p>
-                                            ❌ <b>Credentials Revoked:</b>{" "}
-                                            {revoked
-                                              .map(
-                                                (c) => `${c.user} (${c.role})`
-                                              )
-                                              .join(", ")}
-                                          </p>
-                                        )}
-                                      </div>
-                                    );
-                                  }
-
-                                  // Handle all other fields
-                                  return (
-                                    <p key={field}>
-                                      {label} changed from{" "}
-                                      <b>{formatValue(oldVal)}</b> ➝{" "}
-                                      <b>{formatValue(newVal)}</b>
-                                    </p>
-                                  );
-                                }
-                              )}
-                            </div>
-                          ) : (
-                            log.remarks && (
-                              <p className="audit-remarks">
-                                💬 {String(log.remarks)}
-                              </p>
-                            )
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p>Loading...</p>
-              )}
+                                )}
+                              </div>
+                            ) : (
+                              log.remarks && (
+                                <p className="audit-remarks">
+                                  💬 {String(log.remarks)}
+                                </p>
+                              )
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p>Loading...</p>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
-      <StatusDialog
-        open={statusDialog.open}
-        onClose={() =>
-          setStatusDialog({ open: false, title: "", message: "", severity: "success" })
-        }
-        title={statusDialog.title}
-        message={statusDialog.message}
-        severity={statusDialog.severity}
-      />
+        )}
+        <StatusDialog
+          open={statusDialog.open}
+          onClose={() =>
+            setStatusDialog({ open: false, title: "", message: "", severity: "success" })
+          }
+          title={statusDialog.title}
+          message={statusDialog.message}
+          severity={statusDialog.severity}
+        />
       </>
     </div>
   );

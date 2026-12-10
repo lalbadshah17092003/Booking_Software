@@ -64,7 +64,7 @@ const RequestDetailsPage = () => {
 
     try {
       const token = sessionStorage.getItem("token") || localStorage.getItem("token");
-      const response = await axios.get(`https://01-30225:1010/api/request-details/${requestNumber}`, {
+      const response = await axios.get(`https://apodashboard:5050/api/request-details/${requestNumber}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       setRequestData(response.data);

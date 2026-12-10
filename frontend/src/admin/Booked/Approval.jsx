@@ -25,11 +25,11 @@ const Approval = () => {
     endTime: "",
   });
 
- const [filter, setFilter] = useState({
-  room: "",
-  date: new Date().toISOString().split("T")[0], // today's date in YYYY-MM-DD
-  status: "pending",
-});
+  const [filter, setFilter] = useState({
+    room: "",
+    date: new Date().toISOString().split("T")[0], // today's date in YYYY-MM-DD
+    status: "pending",
+  });
 
 
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -57,7 +57,7 @@ const Approval = () => {
   useEffect(() => {
     const fetchBookings = async () => {
       const response = await axios.get(
-        "https://01-30225:1010/api/booking"
+        "https://apodashboard:5050/api/booking"
       );
       setBookings(response.data);
     };
@@ -168,7 +168,7 @@ const Approval = () => {
 
     try {
       await axios.put(
-        `https://01-30225:1010/api/booking/${id}`,
+        `https://apodashboard:5050/api/booking/${id}`,
         {
           status: status,
           declinedBy: status === "declined" ? declinedBy : undefined,
@@ -290,7 +290,7 @@ const Approval = () => {
 
       // ✅ Send to backend
       const res = await axios.put(
-        `https://01-30225:1010/api/booking/${id}`,
+        `https://apodashboard:5050/api/booking/${id}`,
         {
           status: "approved",
           remark,
@@ -406,7 +406,7 @@ const Approval = () => {
       // ✅ Send request to backend
       console.log("🚀 Sending update request to backend...");
       const res = await axios.put(
-        `https://01-30225:1010/api/booking/update/${currentBooking._id}`,
+        `https://apodashboard:5050/api/booking/update/${currentBooking._id}`,
         {
           ...updatedData,
           remark,
@@ -423,12 +423,12 @@ const Approval = () => {
         prev.map((b) =>
           b._id === currentBooking._id
             ? {
-                ...b,
-                ...updatedData,
-                remark,
-                status: "approved",
-                meetingLink: updatedBooking.meetingLink,
-              }
+              ...b,
+              ...updatedData,
+              remark,
+              status: "approved",
+              meetingLink: updatedBooking.meetingLink,
+            }
             : b
         )
       );
@@ -459,7 +459,7 @@ const Approval = () => {
     try {
       const token = sessionStorage.getItem("token");
       await axios.put(
-        `https://01-30225:1010/api/booking/${bookingId}`,
+        `https://apodashboard:5050/api/booking/${bookingId}`,
         {
           status: "completed",
           remark: "Manually completed by admin",
@@ -694,7 +694,7 @@ const Approval = () => {
                   {booking.status !== "closed" &&
                     booking.status !== "completed" &&
                     new Date() <
-                      new Date(`${booking.date}T${booking.endTime}`) && (
+                    new Date(`${booking.date}T${booking.endTime}`) && (
                       <>
                         <button
                           onClick={() => {

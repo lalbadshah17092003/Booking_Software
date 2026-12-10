@@ -652,7 +652,7 @@ const BookingForm = () => {
   const fetchBookings = async () => {
     try {
       const response = await axios.get(
-        "https://01-30225:1010/api/booking"
+        "https://apodashboard:5050/api/booking"
       );
       setExistingBookings(response.data);
     } catch (err) {
@@ -765,7 +765,7 @@ const BookingForm = () => {
     }
 
     try {
-      await axios.post("https://01-30225:1010/api/booking", {
+      await axios.post("https://apodashboard:5050/api/booking", {
         empName,
         employeeId,
         date,
@@ -827,7 +827,7 @@ const BookingForm = () => {
     const fetchAllEmployees = async () => {
       try {
         const res = await axios.get(
-          "https://01-30225:1010/api/employees",
+          "https://apodashboard:5050/api/employees",
           {
             headers: {
               Authorization: `Bearer ${sessionStorage.getItem("token")}`,
@@ -1315,13 +1315,12 @@ const BookingForm = () => {
                           {existingBookings.filter(
                             (b) => b.room === roomOption.name && b.date === date
                           ).length > 0
-                            ? `Booked for ${
-                                existingBookings.filter(
-                                  (b) =>
-                                    b.room === roomOption.name &&
-                                    b.date === date
-                                ).length
-                              } Meeting(s)`
+                            ? `Booked for ${existingBookings.filter(
+                              (b) =>
+                                b.room === roomOption.name &&
+                                b.date === date
+                            ).length
+                            } Meeting(s)`
                             : "Available"}
                         </Typography>
                       </CardContent>
@@ -1362,7 +1361,7 @@ const BookingForm = () => {
                                 : b.status === "pending"
                                   ? "#ffdc72"
                                   : b.status === "declined" ||
-                                      b.status === "cancelled"
+                                    b.status === "cancelled"
                                     ? "#f57683"
                                     : b.status === "ongoing"
                                       ? "#8ac3ff"

@@ -16,7 +16,7 @@ const SuccessfullBooking = () => {
     const fetchSuccessfulBookings = async () => {
       try {
         setLoading(true);
-        const response = await axios.get('https://01-30225:1010/api/booking/successful');
+        const response = await axios.get('https://apodashboard:5050/api/booking/successful');
         setBookings(response.data);
       } catch (err) {
         setError('Failed to fetch booking data');
@@ -98,7 +98,7 @@ const SuccessfullBooking = () => {
                     <span className="room-icon" role="img" aria-label="room">🏢</span>
                     <h3 className="room-name">{booking.room}</h3>
                   </div>
-                  <div 
+                  <div
                     className="status-badge"
                     style={{ backgroundColor: getStatusColor(booking.status) }}
                   >
@@ -116,7 +116,7 @@ const SuccessfullBooking = () => {
                       <span className="detail-icon" role="img" aria-label="date">📅</span>
                       <span className="detail-label">Date:</span>
                       <span className="detail-value">{booking.date}</span>
-                    </div><br/>
+                    </div><br />
                     <div className="detail-item">
                       <span className="detail-icon" role="img" aria-label="time">⏰</span>
                       <span className="detail-label">Time:</span>
